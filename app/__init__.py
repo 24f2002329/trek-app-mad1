@@ -1,11 +1,42 @@
+import os
 from flask import Flask, render_template
+from flask_sqlalchemy import SQLAlchemy
+from dotenv import load_dotenv
 
+from config import DevConfig, ProdConfig
+
+db = SQLAlchemy()
 
 def create_app():
 
+    load_dotenv()
     app = Flask(__name__)
 
-    app.config['SECRET_KEY'] = 'dev'
+    configName = os.environ.get("FLASK_ENV", "development")
+
+    if configName == "production":
+        app.config.from_object(ProdConfig)
+    else:
+        app.config.from_object(DevConfig)
+
+    from app import models
+    from app.models import User
+
+    db.init_app(app)
+
+    with app.app_context():
+        db.create_all()
+
+        if not User.query.filter_by(role="admin").first():
+            admin = User(
+                name="admin",
+                email="admin@trekkingapp.com",
+                role="admin",
+            )
+            password = os.environ.get("ADMIN_PASSWORD", "admin123")
+            admin.set_password(password)
+            db.session.add(admin)
+            db.session.commit()
 
     @app.route('/')
     def home():
