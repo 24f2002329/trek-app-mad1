@@ -1,0 +1,90 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Admin Dashboard - Trek Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar p-3">
+            <div class="position-sticky">
+                <div class="h3 fw-bold mb-4 gradient-text px-2">TrekAdmin</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('admin.dashboard') }}">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.staffs') }}">
+                            <i class="bi bi-person-badge me-2"></i> Manage Staff
+                        </a>
+                    </li>
+                </ul>
+                <hr>
+                <div class="mt-4 px-2">
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger w-100 btn-sm">
+                        <i class="bi bi-box-arrow-right me-1"></i> Log Out
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
+                <div>
+                    <h1 class="h2 fw-bold">Admin Dashboard</h1>
+                    <p class="text-secondary">Welcome back, {{ current_user.name }}</p>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="card glass-card border-0 shadow-sm p-3">
+                        <div class="card-body">
+                            <h5 class="card-title text-secondary">Total Trekkers</h5>
+                            <div class="display-6 fw-bold text-primary">{{ total_trekkers }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="card glass-card border-0 shadow-sm p-3">
+                        <div class="card-body">
+                            <h5 class="card-title text-secondary">Total Staff</h5>
+                            <div class="display-6 fw-bold text-success">{{ total_staff }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="card glass-card border-0 shadow-sm p-3">
+                        <div class="card-body">
+                            <h5 class="card-title text-secondary">Pending Staff Approval</h5>
+                            <div class="display-6 fw-bold text-warning">{{ pending_staff }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Card -->
+            <div class="card glass-card border-0 shadow-sm p-4">
+                <div class="card-body p-0">
+                    <h4 class="fw-bold mb-1">Quick Actions</h4>
+                    <p class="text-secondary mb-4">Frequently used admin commands</p>
+                    <div class="border-top border-secondary-subtle pt-3">
+                        <div class="d-flex flex-wrap gap-3">
+                            <a href="{{ url_for('admin.staffs') }}" class="btn btn-outline-warning">
+                                <i class="bi bi-person-badge me-2"></i> Review Pending Staff
+                            </a>
+                            <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-house me-2"></i> View Homepage
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

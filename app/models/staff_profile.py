@@ -9,5 +9,5 @@ class StaffProfile(db.Model):
     status = db.Column(db.String(20), default="Pending")
     experience_years = db.Column(db.Integer,default=0)
 
-    user =  db.relationship("User", backref="staff_profile", uselist=False)
+    user =  db.relationship("User", backref=db.backref("staff_profile", uselist=False))
     

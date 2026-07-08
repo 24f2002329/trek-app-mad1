@@ -1,11 +1,13 @@
 import os
 from flask import Flask, render_template
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager
 from dotenv import load_dotenv
 
 from config import DevConfig, ProdConfig
 
 db = SQLAlchemy()
+login_manager = LoginManager()
 
 def create_app():
 
@@ -23,6 +25,11 @@ def create_app():
     from app.models import User
 
     db.init_app(app)
+    login_manager.init_app(app)
+    login_manager.login_view = "auth.login"
+
+    from app.routes import register_blueprints
+    register_blueprints(app)
 
     with app.app_context():
         db.create_all()
@@ -37,6 +44,10 @@ def create_app():
             admin.set_password(password)
             db.session.add(admin)
             db.session.commit()
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        return db.session.get(User, int(user_id))
 
     @app.route('/')
     def home():

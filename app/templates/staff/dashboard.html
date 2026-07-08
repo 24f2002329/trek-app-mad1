@@ -1,0 +1,64 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Staff Dashboard - Trek Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar p-3">
+            <div class="position-sticky">
+                <div class="h3 fw-bold mb-4 gradient-text px-2">TrekStaff</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('staff.dashboard') }}">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    </li>
+                </ul>
+                <hr>
+                <div class="mt-4 px-2">
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger w-100 btn-sm">
+                        <i class="bi bi-box-arrow-right me-1"></i> Log Out
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
+                <div>
+                    <h1 class="h2 fw-bold">Staff Dashboard</h1>
+                    <p class="text-secondary">Welcome, {{ current_user.name }}</p>
+                </div>
+            </div>
+
+            <!-- Profile Info Card -->
+            <div class="card glass-card border-0 shadow-sm p-4 mb-4" style="border-radius: 1rem; max-width: 600px;">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-4"><i class="bi bi-person-circle me-2 text-primary"></i>My Profile Details</h4>
+                    <div class="row g-3">
+                        <div class="col-sm-4 text-secondary fw-semibold">Name:</div>
+                        <div class="col-sm-8">{{ current_user.name }}</div>
+
+                        <div class="col-sm-4 text-secondary fw-semibold">Email:</div>
+                        <div class="col-sm-8">{{ current_user.email }}</div>
+
+                        <div class="col-sm-4 text-secondary fw-semibold">Contact:</div>
+                        <div class="col-sm-8">{{ profile.contact or 'Not provided' }}</div>
+
+                        <div class="col-sm-4 text-secondary fw-semibold">Experience:</div>
+                        <div class="col-sm-8">{{ profile.experience_years }} years</div>
+
+                        <div class="col-sm-4 text-secondary fw-semibold">Account Status:</div>
+                        <div class="col-sm-8">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1">Approved</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

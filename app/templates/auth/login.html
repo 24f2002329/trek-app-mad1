@@ -1,0 +1,35 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Login - Trekking Management{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center min-vh-100 py-5">
+    <div class="card glass-card shadow-lg border-0 p-4" style="width: 100%; max-width: 400px; border-radius: 1rem;">
+        <div class="card-body">
+            <h2 class="text-center fw-bold mb-1">Welcome Back</h2>
+            <p class="text-center text-secondary mb-4">Sign in to access your dashboard</p>
+            
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <div class="mb-3">
+                    <label for="email" class="form-label fw-semibold">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" required placeholder="name@domain.com">
+                </div>
+                
+                <div class="mb-4">
+                    <label for="password" class="form-label fw-semibold">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required placeholder="••••••••">
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Sign In</button>
+            </form>
+
+            <p class="text-center mt-4 mb-0 text-secondary">
+                Don't have an account? <a href="{{ url_for('auth.register') }}" class="text-primary fw-bold text-decoration-none">Register</a>
+            </p>
+            <p class="text-center mt-2 mb-0">
+                <a href="{{ url_for('home') }}" class="text-secondary text-decoration-none small"><i class="bi bi-arrow-left"></i> Back to Home</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Register - Trekking Management{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center min-vh-100 py-5">
+    <div class="card glass-card shadow-lg border-0 p-4" style="width: 100%; max-width: 420px; border-radius: 1rem;">
+        <div class="card-body">
+            <h2 class="text-center fw-bold mb-1">Create Account</h2>
+            <p class="text-center text-secondary mb-4">Join us for your next adventure</p>
+            
+            <form method="POST" action="{{ url_for('auth.register') }}">
+                <div class="mb-3">
+                    <label for="name" class="form-label fw-semibold">Full Name</label>
+                    <input type="text" class="form-control" id="name" name="name" required placeholder="John Doe">
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label fw-semibold">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" required placeholder="name@domain.com">
+                </div>
+
+                <div class="mb-3">
+                    <label for="role" class="form-label fw-semibold">Register As</label>
+                    <select class="form-select" id="role" name="role" required>
+                        <option value="trekker" selected>Trekker (Hiker)</option>
+                        <option value="staff">Trek Staff (Guide/Coordinator)</option>
+                    </select>
+                </div>
+
+                <!-- Trek Staff Fields (shown dynamically) -->
+                <div id="staff-fields" class="d-none">
+                    <div class="mb-3">
+                        <label for="contact" class="form-label fw-semibold">Contact Number</label>
+                        <input type="text" class="form-control" id="contact" name="contact" placeholder="+1234567890">
+                    </div>
+                    <div class="mb-3">
+                        <label for="experience_years" class="form-label fw-semibold">Years of Experience</label>
+                        <input type="number" class="form-control" id="experience_years" name="experience_years" min="0" placeholder="0">
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="password" class="form-label fw-semibold">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required placeholder="••••••••">
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Register</button>
+            </form>
+
+            <p class="text-center mt-4 mb-0 text-secondary">
+                Already have an account? <a href="{{ url_for('auth.login') }}" class="text-primary fw-bold text-decoration-none">Sign In</a>
+            </p>
+            <p class="text-center mt-2 mb-0">
+                <a href="{{ url_for('home') }}" class="text-secondary text-decoration-none small"><i class="bi bi-arrow-left"></i> Back to Home</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('role').addEventListener('change', function() {
+        const staffFields = document.getElementById('staff-fields');
+        const contactInput = document.getElementById('contact');
+        const expInput = document.getElementById('experience_years');
+        
+        if (this.value === 'staff') {
+            staffFields.classList.remove('d-none');
+            contactInput.setAttribute('required', 'required');
+            expInput.setAttribute('required', 'required');
+        } else {
+            staffFields.classList.add('d-none');
+            contactInput.removeAttribute('required');
+            expInput.removeAttribute('required');
+            contactInput.value = '';
+            expInput.value = '';
+        }
+    });
+</script>
+{% endblock %}
