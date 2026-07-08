@@ -1,6 +1,9 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, redirect, url_for, flash, request, abort
 from flask_login import login_required, current_user
+from app import db
+from app.models import User, StaffProfile, Trek, Booking
 from app.utils.decorators import staff_required
+from app.utils.helpers import clean_and_validate_phone
 
 staff_bp = Blueprint('staff', __name__, url_prefix='/staff')
 
@@ -13,4 +16,139 @@ def require_staff():
 @staff_bp.route('/dashboard')
 def dashboard():
     profile = current_user.staff_profile
-    return render_template('staff/dashboard.html', profile=profile)
+    if not profile:
+        abort(404)
+    assigned_treks = Trek.query.filter_by(assigned_staff_id=current_user.id).all()
+    
+    total_bookings = 0
+    active_treks_count = 0
+    for trek in assigned_treks:
+        if trek.status == 'Active':
+            active_treks_count += 1
+        count = Booking.query.filter_by(trek_id=trek.id).filter(Booking.status != 'Cancelled').count()
+        total_bookings += count
+        
+    return render_template('staff/dashboard.html', profile=profile, total_treks=len(assigned_treks),
+                           active_treks_count=active_treks_count, total_bookings=total_bookings)
+
+@staff_bp.route('/treks')
+def list_treks():
+    profile = current_user.staff_profile
+    if not profile:
+        abort(404)
+    assigned_treks = Trek.query.filter_by(assigned_staff_id=current_user.id).all()
+    
+    # Calculate active bookings for each trek (exclude Cancelled)
+    trek_bookings_counts = {}
+    for trek in assigned_treks:
+        count = Booking.query.filter_by(trek_id=trek.id).filter(Booking.status != 'Cancelled').count()
+        trek_bookings_counts[trek.id] = count
+        
+    return render_template('staff/treks.html', assigned_treks=assigned_treks, bookings_counts=trek_bookings_counts)
+
+@staff_bp.route('/profile/edit', methods=['GET', 'POST'])
+def edit_profile():
+    profile = current_user.staff_profile
+    if not profile:
+        abort(404)
+    if request.method == 'POST':
+        name = request.form.get('name')
+        contact = request.form.get('contact')
+        experience = request.form.get('experience_years')
+        
+        cleaned_phone = clean_and_validate_phone(contact)
+        if contact and not cleaned_phone:
+            flash("Invalid phone number format. Please provide a valid number.", "danger")
+            return redirect(url_for('staff.edit_profile'))
+            
+        try:
+            experience_years = int(experience) if experience else 0
+        except ValueError:
+            flash("Experience years must be a number.", "danger")
+            return redirect(url_for('staff.edit_profile'))
+
+        current_user.name = name
+        profile.contact = cleaned_phone
+        profile.experience_years = experience_years
+        db.session.commit()
+        flash("Profile updated successfully!", "success")
+        return redirect(url_for('staff.dashboard'))
+        
+    return render_template('staff/profile_edit.html', profile=profile)
+
+@staff_bp.route('/treks/<int:trek_id>')
+def trek_detail(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+    if trek.assigned_staff_id != current_user.id:
+        flash("You are not authorized to view or manage this trek.", "danger")
+        return redirect(url_for('staff.dashboard'))
+    bookings = Booking.query.filter_by(trek_id=trek_id).all()
+    return render_template('staff/trek_detail.html', trek=trek, bookings=bookings)
+
+@staff_bp.route('/treks/<int:trek_id>/update_slots', methods=['POST'])
+def update_slots(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+    if trek.assigned_staff_id != current_user.id:
+        flash("You are not authorized to manage this trek.", "danger")
+        return redirect(url_for('staff.dashboard'))
+    try:
+        slots = int(request.form.get('available_slots'))
+        if slots < 0:
+            raise ValueError
+    except (ValueError, TypeError):
+        flash("Available slots must be a non-negative integer.", "danger")
+        return redirect(url_for('staff.trek_detail', trek_id=trek_id))
+
+    trek.available_slots = slots
+    db.session.commit()
+    flash("Available slots updated successfully!", "success")
+    return redirect(url_for('staff.trek_detail', trek_id=trek_id))
+
+@staff_bp.route('/treks/<int:trek_id>/update_status', methods=['POST'])
+def update_status(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+    if trek.assigned_staff_id != current_user.id:
+        flash("You are not authorized to manage this trek.", "danger")
+        return redirect(url_for('staff.dashboard'))
+    status = request.form.get('status')
+    if status not in ['Active', 'Closed', 'Ongoing', 'Completed']:
+        flash("Invalid trek status selected.", "danger")
+        return redirect(url_for('staff.trek_detail', trek_id=trek_id))
+
+    trek.status = status
+    db.session.commit()
+    flash("Trek status updated successfully!", "success")
+    return redirect(url_for('staff.trek_detail', trek_id=trek_id))
+
+@staff_bp.route('/bookings/<int:booking_id>/update_status', methods=['POST'])
+def update_booking_status(booking_id):
+    booking = Booking.query.get_or_404(booking_id)
+    if booking.trek.assigned_staff_id != current_user.id:
+        flash("You are not authorized to manage participants for this trek.", "danger")
+        return redirect(url_for('staff.dashboard'))
+    
+    status = request.form.get('status')
+    if status not in ['Booked', 'Cancelled']:
+        flash("Invalid status selected.", "danger")
+        return redirect(url_for('staff.trek_detail', trek_id=booking.trek_id))
+        
+    booking.status = status
+    db.session.commit()
+    flash(f"Participant booking status updated to {status}.", "success")
+    # Redirect back to the page the user was on (Participants or Trek Details)
+    next_url = request.referrer or url_for('staff.trek_detail', trek_id=booking.trek_id)
+    return redirect(next_url)
+
+@staff_bp.route('/participants')
+def list_participants():
+    profile = current_user.staff_profile
+    if not profile:
+        abort(404)
+    assigned_treks = Trek.query.filter_by(assigned_staff_id=current_user.id).all()
+    trek_ids = [t.id for t in assigned_treks]
+    if trek_ids:
+        bookings = Booking.query.filter(Booking.trek_id.in_(trek_ids)).order_by(Booking.booking_date.desc()).all()
+    else:
+        bookings = []
+    return render_template('staff/participants.html', bookings=bookings)
+

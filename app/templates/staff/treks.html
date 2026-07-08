@@ -1,0 +1,86 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}My Assigned Treks - Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
+        <div>
+            <h1 class="h2 fw-bold">My Assigned Treks</h1>
+            <p class="text-secondary">View and manage all trekking packages currently assigned to you</p>
+        </div>
+        <div>
+            <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Treks Table Card -->
+    <div class="card glass-card border-0 shadow-sm p-4" style="border-radius: 1rem;">
+        <div class="card-body p-0">
+            {% if assigned_treks %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-striped table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Trek Name</th>
+                                <th>Location</th>
+                                <th>Dates</th>
+                                <th>Slots Left</th>
+                                <th>Active Bookings</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for trek in assigned_treks %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-primary">{{ trek.name }}</div>
+                                </td>
+                                <td>{{ trek.location }}</td>
+                                <td class="small">
+                                    <div>{{ trek.start_date.strftime('%b %d, %Y') }}</div>
+                                    <div class="text-secondary">to {{ trek.end_date.strftime('%b %d, %Y') }}</div>
+                                </td>
+                                <td>{{ trek.available_slots }} slots</td>
+                                <td>
+                                    <span class="badge bg-secondary px-2 py-1">
+                                        {{ bookings_counts[trek.id] }} Trekkers
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if trek.status == 'Active' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5">Active</span>
+                                    {% elif trek.status == 'Closed' %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-0.5">Closed</span>
+                                    {% elif trek.status == 'Ongoing' %}
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-0.5">Ongoing</span>
+                                    {% elif trek.status == 'Completed' %}
+                                        <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-0.5">Completed</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-0.5">{{ trek.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('staff.trek_detail', trek_id=trek.id) }}" class="btn btn-sm btn-outline-info fw-semibold">
+                                        <i class="bi bi-gear-fill me-1"></i> Manage
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-emoji-neutral fs-2 text-secondary mb-3 d-block"></i>
+                    <p class="text-secondary mb-0">You are not currently assigned to any treks.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

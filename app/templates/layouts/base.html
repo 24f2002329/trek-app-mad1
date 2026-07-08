@@ -89,6 +89,21 @@
                     <i class="bi bi-speedometer2 me-2"></i> Dashboard
                   </a>
                 </li>
+                <li class="nav-item">
+                  <a class="nav-link {{ 'active' if request.endpoint in ['staff.list_treks', 'staff.trek_detail'] }}" href="{{ url_for('staff.list_treks') }}">
+                    <i class="bi bi-compass me-2"></i> My Treks
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link {{ 'active' if request.endpoint == 'staff.list_participants' }}" href="{{ url_for('staff.list_participants') }}">
+                    <i class="bi bi-people me-2"></i> Participants
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link {{ 'active' if request.endpoint == 'staff.edit_profile' }}" href="{{ url_for('staff.edit_profile') }}">
+                    <i class="bi bi-person me-2"></i> Profile
+                  </a>
+                </li>
               </ul>
 
               {% elif request.endpoint.startswith('user.') %}

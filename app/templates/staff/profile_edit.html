@@ -1,0 +1,46 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Edit Profile - Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
+        <div>
+            <h1 class="h2 fw-bold">Edit Profile</h1>
+            <p class="text-secondary">Update your personal contact details and experience</p>
+        </div>
+        <div>
+            <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card glass-card border-0 shadow-sm p-4 mb-4" style="max-width: 600px; border-radius: 1rem;">
+        <div class="card-body">
+            <h4 class="fw-bold mb-4"><i class="bi bi-person-lines-fill me-2 text-primary"></i>Profile Details</h4>
+            <form method="POST" action="{{ url_for('staff.edit_profile') }}">
+                <div class="mb-3">
+                    <label for="name" class="form-label fw-semibold">Full Name</label>
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="name" name="name" required placeholder="Jane Doe" value="{{ current_user.name }}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="contact" class="form-label fw-semibold">Contact Number</label>
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="contact" name="contact" placeholder="+91XXXXXXXXXX" value="{{ profile.contact or '' }}">
+                    <div class="form-text text-secondary">Preferably in standard format (e.g. +91 98765 43210 or 9876543210).</div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="experience_years" class="form-label fw-semibold">Years of Experience</label>
+                    <input type="number" class="form-control bg-dark text-white border-secondary-subtle" id="experience_years" name="experience_years" min="0" required placeholder="3" value="{{ profile.experience_years }}">
+                </div>
+
+                <button type="submit" class="btn btn-primary px-4 fw-bold">Save Changes</button>
+                <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline-secondary px-4 ms-2">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
