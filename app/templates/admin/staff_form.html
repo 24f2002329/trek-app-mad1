@@ -1,0 +1,53 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Add Staff Member - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
+    <div>
+        <h1 class="h2 fw-bold">Add Staff Member</h1>
+        <p class="text-secondary">Register and pre-approve a new Trek Staff account</p>
+    </div>
+    <div>
+        <a href="{{ url_for('admin.staffs') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i> Back to Staff List
+        </a>
+    </div>
+</div>
+
+<!-- Form Card -->
+<div class="card glass-card border-0 shadow-sm p-4 mb-4" style="max-width: 600px; border-radius: 1rem;">
+    <div class="card-body">
+        <h4 class="fw-bold mb-4"><i class="bi bi-person-plus-fill me-2 text-primary"></i>Staff Details</h4>
+        <form method="POST" action="{{ url_for('admin.create_staff') }}">
+            <div class="mb-3">
+                <label for="name" class="form-label fw-semibold">Full Name</label>
+                <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="name" name="name"required placeholder="Jane Doe">
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label fw-semibold">Email Address</label>
+                <input type="email" class="form-control bg-dark text-white border-secondary-subtle" id="email"name="email" required placeholder="jane@trekstaff.com">
+            </div>
+
+            <div class="mb-3">
+                <label for="contact" class="form-label fw-semibold">Contact Number</label>
+                <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="contact" name="contact" required placeholder="+919876543210">
+            </div>
+
+            <div class="mb-3">
+                <label for="experience_years" class="form-label fw-semibold">Years of Experience</label>
+                <input type="number" class="form-control bg-dark text-white border-secondary-subtle"id="experience_years" name="experience_years" min="0" required placeholder="3">
+            </div>
+
+            <div class="mb-4">
+                <label for="password" class="form-label fw-semibold">Temporary Password</label>
+                <input type="password" class="form-control bg-dark text-white border-secondary-subtle" id="password" name="password" required placeholder="••••••••">
+                <div class="form-text text-secondary">The staff member will use this password for their initial login.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary px-4 fw-bold">Create and Approve</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

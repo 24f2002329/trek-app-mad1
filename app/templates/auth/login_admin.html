@@ -1,0 +1,45 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Admin Login - TrekSphere{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center min-vh-100 py-5">
+    <div class="card glass-card shadow-lg border-0 p-4" style="width: 100%; max-width: 420px; border-radius: 1rem;">
+        <div class="card-body">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                    style="width:64px; height:64px; background: linear-gradient(135deg, #ef4444, #b91c1c);">
+                    <i class="bi bi-shield-lock-fill fs-3 text-white"></i>
+                </div>
+                <h2 class="fw-bold mb-1">Admin Portal</h2>
+                <p class="text-secondary small mb-0">Restricted access — administrators only</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <input type="hidden" name="role_hint" value="admin">
+                <div class="mb-3">
+                    <label for="email" class="form-label fw-semibold">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" required
+                        placeholder="admin@domain.com" autofocus>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label fw-semibold">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required
+                        placeholder="••••••••">
+                </div>
+
+                <button type="submit" class="btn btn-danger w-100 py-2 fw-bold">
+                    <i class="bi bi-shield-check me-2"></i>Sign In as Admin
+                </button>
+            </form>
+
+            <p class="text-center mt-4 mb-0">
+                <a href="{{ url_for('home') }}" class="text-secondary text-decoration-none small">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Home
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

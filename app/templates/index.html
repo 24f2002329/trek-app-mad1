@@ -1,32 +1,146 @@
 {% extends 'layouts/base.html' %}
 
-{% block title %}Welcome - Trekking Management App{% endblock %}
+{% block title %}Welcome - TrekSphere{% endblock %}
+
+{% block css %}
+<style>
+    .auth-cards-row {
+        max-width: 900px;
+    }
+
+    .user-card {
+        max-width: 380px;
+        border-radius: 1rem;
+    }
+
+    .auth-card {
+        border-radius: 1.25rem;
+    }
+    .auth-card-admin {
+        border-top: 4px solid #ef4444 !important;
+    }
+
+    .auth-card-staff {
+        border-top: 4px solid #0ea5e9 !important;
+    }
+
+    .auth-card-trekker {
+        border-top: 4px solid #10b981 !important;
+    }
+
+    .auth-icon {
+        width: 72px;
+        height: 72px;
+    }
+    .auth-icon-admin {
+        background: linear-gradient(135deg, #ef4444, #b91c1c);
+    }
+
+    .auth-icon-staff {
+        background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    }
+
+    .auth-icon-trekker {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="container d-flex flex-column justify-content-center align-items-center min-vh-100 py-5">
-    <div class="card glass-card text-center p-5 shadow-lg border-0" style="max-width: 600px; border-radius: 1.25rem;">
+
+    <div class="text-center mb-5">
+        <img src="{{ url_for('static', filename='images/treksphere_logo.png') }}" alt="TrekSphere Logo" class="mb-3" style="height: 90px; width: auto; filter: drop-shadow(0 0 12px rgba(59, 130, 246, 0.45));">
+        <h1 class="display-5 fw-bold gradient-text mb-2">TrekSphere</h1>
+        <p class="lead text-secondary">Trekking Management App</p>
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <div class="card glass-card user-card text-center p-4 border-0 shadow-sm mb-3">
         <div class="card-body">
-            <h1 class="display-5 fw-bold mb-3 gradient-text">Trekking Management App</h1>
-            <p class="lead text-secondary mb-4">
-                Seamlessly manage and register your trekking adventures. Connect guides, staff, and hikers in a unified dashboard.
-            </p>
-            
-            <div class="d-flex gap-3 justify-content-center mt-2">
-                {% if current_user.is_authenticated %}
-                    {% if current_user.role == 'admin' %}
-                        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary btn-lg px-4 fw-bold">Go to Dashboard</a>
-                    {% elif current_user.role == 'staff' %}
-                        <a href="{{ url_for('staff.dashboard') }}" class="btn btn-primary btn-lg px-4 fw-bold">Go to Dashboard</a>
-                    {% else %}
-                        <a href="{{ url_for('user.dashboard') }}" class="btn btn-primary btn-lg px-4 fw-bold">Go to Dashboard</a>
-                    {% endif %}
-                    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-lg px-4 fw-bold">Logout</a>
-                {% else %}
-                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-4 fw-bold">Sign In</a>
-                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg px-4 fw-bold">Create Account</a>
-                {% endif %}
+            <p class="text-secondary mb-3">You're signed in as <strong>{{ current_user.name }}</strong></p>
+            {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-danger px-4 fw-bold me-2">
+                <i class="bi bi-speedometer2 me-1"></i> Admin Dashboard
+            </a>
+            {% elif current_user.role == 'staff' %}
+            <a href="{{ url_for('staff.dashboard') }}" class="btn btn-info px-4 fw-bold me-2 text-white">
+                <i class="bi bi-speedometer2 me-1"></i> Staff Dashboard
+            </a>
+            {% else %}
+            <a href="{{ url_for('user.dashboard') }}" class="btn btn-success px-4 fw-bold me-2">
+                <i class="bi bi-speedometer2 me-1"></i> My Dashboard
+            </a>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-secondary px-4 fw-bold">Logout</a>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="row g-4 justify-content-center auth-cards-row">
+
+        <!-- Admin Card -->
+        <div class="col-12 col-md-4">
+            <div class="card glass-card auth-card auth-card-admin border-0 shadow-sm h-100 text-center p-4">
+                <div class="card-body d-flex flex-column align-items-center">
+                    <div
+                        class="auth-icon auth-icon-admin d-inline-flex align-items-center justify-content-center rounded-circle mb-4">
+                        <i class="bi bi-shield-lock-fill fs-2 text-white"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">Admin</h4>
+                    <p class="text-secondary small mb-4">Manage treks, staff, trekkers and bookings</p>
+                    <a href="{{ url_for('auth.login_admin') }}" class="btn btn-danger w-100 fw-bold mt-auto">
+                        <i class="bi bi-shield-check me-2"></i>Admin Login
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Staff Card -->
+        <div class="col-12 col-md-4">
+            <div class="card glass-card auth-card auth-card-staff border-0 shadow-sm h-100 text-center p-4">
+                <div class="card-body d-flex flex-column align-items-center">
+                    <div
+                        class="auth-icon auth-icon-staff d-inline-flex align-items-center justify-content-center rounded-circle mb-4">
+                        <i class="bi bi-person-badge-fill fs-2 text-white"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">Trek Staff</h4>
+                    <p class="text-secondary small mb-4">Guides and coordinators — login or apply to join</p>
+                    <a href="{{ url_for('auth.login_staff') }}" class="btn btn-info w-100 fw-bold text-white mb-2">
+                        <i class="bi bi-person-badge me-2"></i>Staff Login
+                    </a>
+                    <a href="{{ url_for('auth.register_staff') }}" class="btn btn-outline-info w-100 fw-semibold">
+                        <i class="bi bi-person-plus me-2"></i>Register as Staff
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trekker Card -->
+        <div class="col-12 col-md-4">
+            <div class="card glass-card auth-card auth-card-trekker border-0 shadow-sm h-100 text-center p-4">
+                <div class="card-body d-flex flex-column align-items-center">
+                    <div
+                        class="auth-icon auth-icon-trekker d-inline-flex align-items-center justify-content-center rounded-circle mb-4">
+                        <i class="bi bi-person-walking fs-2 text-white"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">Trekker</h4>
+                    <p class="text-secondary small mb-4">Hikers — explore and book your next adventure</p>
+                    <a href="{{ url_for('auth.login_trekker') }}" class="btn btn-success w-100 fw-bold mb-2">
+                        <i class="bi bi-person-walking me-2"></i>Trekker Login
+                    </a>
+                    <a href="{{ url_for('auth.register_trekker') }}" class="btn btn-outline-success w-100 fw-semibold">
+                        <i class="bi bi-person-plus me-2"></i>Register as Trekker
+                    </a>
+                </div>
             </div>
         </div>
     </div>
+    {% endif %}
+
+    <footer class="w-100 text-center text-secondary mt-5 pt-4 border-top border-secondary-subtle small" style="max-width: 900px;">
+        <p class="mb-0">© 2026 TrekSphere. Designed for adventure seekers. All rights reserved.</p>
+    </footer>
+
 </div>
 {% endblock %}

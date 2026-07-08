@@ -1,0 +1,68 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Staff Registration - TrekSphere{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center min-vh-100 py-5">
+    <div class="card glass-card shadow-lg border-0 p-4" style="width: 100%; max-width: 460px; border-radius: 1rem;">
+        <div class="card-body">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                    style="width:64px; height:64px; background: linear-gradient(135deg, #0ea5e9, #0284c7);">
+                    <i class="bi bi-person-plus-fill fs-3 text-white"></i>
+                </div>
+                <h2 class="fw-bold mb-1">Staff Registration</h2>
+                <p class="text-secondary small mb-0">Your account will be reviewed by an Admin before activation</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.register') }}">
+                <input type="hidden" name="role" value="staff">
+
+                <div class="mb-3">
+                    <label for="name" class="form-label fw-semibold">Full Name</label>
+                    <input type="text" class="form-control" id="name" name="name" required placeholder="Jane Doe" autofocus>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label fw-semibold">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" required placeholder="jane@trekstaff.com">
+                </div>
+
+                <div class="mb-3">
+                    <label for="contact" class="form-label fw-semibold">Contact Number</label>
+                    <input type="text" class="form-control" id="contact" name="contact" required placeholder="+919876543210">
+                </div>
+
+                <div class="mb-3">
+                    <label for="experience_years" class="form-label fw-semibold">Years of Experience</label>
+                    <input type="number" class="form-control" id="experience_years" name="experience_years" min="0" required placeholder="3">
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label fw-semibold">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required placeholder="••••••••">
+                </div>
+
+                <div class="alert alert-info border-info-subtle small py-2 mb-3">
+                    <i class="bi bi-info-circle me-1"></i>
+                    After registration, your account will be <strong>pending Admin approval</strong> before you can log in.
+                </div>
+
+                <button type="submit" class="btn btn-info w-100 py-2 fw-bold text-white">
+                    <i class="bi bi-person-plus me-2"></i>Register as Staff
+                </button>
+            </form>
+
+            <p class="text-center mt-4 mb-1 text-secondary small">
+                Already registered?
+                <a href="{{ url_for('auth.login_staff') }}" class="text-info fw-bold text-decoration-none">Sign in here</a>
+            </p>
+            <p class="text-center mb-0">
+                <a href="{{ url_for('home') }}" class="text-secondary text-decoration-none small">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Home
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}{{ title }} - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
+    <div>
+        <h1 class="h2 fw-bold">{{ title }}</h1>
+        <p class="text-secondary">Fill in details to set up or update the trekking packages</p>
+    </div>
+    <div>
+        <a href="{{ url_for('admin.treks') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i> Back to Treks
+        </a>
+    </div>
+</div>
+
+<!-- Form Card -->
+<div class="card glass-card border-0 shadow-sm p-4 mb-4" style="max-width: 700px; border-radius: 1rem;">
+    <div class="card-body">
+        <h4 class="fw-bold mb-4"><i class="bi bi-compass-fill me-2 text-primary"></i>Trek Details</h4>
+        <form method="POST" action="{{ action_url }}">
+            <div class="row g-3">
+                <div class="col-md-12">
+                    <label for="name" class="form-label fw-semibold">Trek Name</label>
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="name" name="name" required placeholder="Himalayan Ridge Pass" value="{{ trek.name if trek else '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label for="location" class="form-label fw-semibold">Location</label>
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="location" name="location" required placeholder="Himachal Pradesh, India" value="{{ trek.location if trek else '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label for="difficulty" class="form-label fw-semibold">Difficulty Level</label>
+                    <select class="form-select bg-dark text-white border-secondary-subtle" id="difficulty" name="difficulty" required>
+                        <option value="Easy" {% if trek and trek.difficulty=='Easy' %}selected{% endif %}>Easy</option>
+                        <option value="Medium" {% if trek and trek.difficulty=='Medium' %}selected{% endif %}>Medium</option>
+                        <option value="Hard" {% if trek and trek.difficulty=='Hard' %}selected{% endif %}>Hard</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="duration" class="form-label fw-semibold">Duration (Days)</label>
+                    <input type="number" class="form-control bg-dark text-white border-secondary-subtle" id="duration" name="duration" min="1" required placeholder="5" value="{{ trek.duration if trek else '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label for="available_slots" class="form-label fw-semibold">Available Slots</label>
+                    <input type="number" class="form-control bg-dark text-white border-secondary-subtle" id="available_slots" name="available_slots" min="0" required placeholder="20" value="{{ trek.available_slots if trek else '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label for="start_date" class="form-label fw-semibold">Start Date</label>
+                    <input type="date" class="form-control bg-dark text-white border-secondary-subtle" id="start_date" name="start_date" required value="{{ trek.start_date.strftime('%Y-%m-%d') if trek else '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label for="end_date" class="form-label fw-semibold">End Date</label>
+                    <input type="date" class="form-control bg-dark text-white border-secondary-subtle" id="end_date" name="end_date" required value="{{ trek.end_date.strftime('%Y-%m-%d') if trek else '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label for="assigned_staff_id" class="form-label fw-semibold">Assign Trek Staff</label>
+                    <select class="form-select bg-dark text-white border-secondary-subtle" id="assigned_staff_id" name="assigned_staff_id">
+                        <option value="">-- Not Assigned --</option>
+                        {% for staff in approved_staff %}
+                        <option value="{{ staff.id }}" {% if trek and trek.assigned_staff_id==staff.id %}selected{%endif %}>{{ staff.name }} (Exp: {{ staff.staff_profile.experience_years }} yrs)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="status" class="form-label fw-semibold">Status</label>
+                    <select class="form-select bg-dark text-white border-secondary-subtle" id="status" name="status" required>
+                        <option value="Pending" {% if trek and trek.status=='Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Active" {% if trek and trek.status=='Active' %}selected{% endif %}>Active</option>
+                        <option value="Completed" {% if trek and trek.status=='Completed' %}selected{% endif %}>Completed</option>
+                        <option value="Cancelled" {% if trek and trek.status=='Cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary px-4 fw-bold">Save Trek Package</button>
+                <a href="{{ url_for('admin.treks') }}" class="btn btn-outline-secondary px-4 ms-2">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
