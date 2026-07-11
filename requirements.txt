@@ -14,3 +14,4 @@ python-dotenv==1.2.2
 sqlalchemy==2.0.51
 typing-extensions==4.15.0
 werkzeug==3.1.8
+flask-swagger-ui==5.32.8
