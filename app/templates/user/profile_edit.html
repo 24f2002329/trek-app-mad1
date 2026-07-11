@@ -1,0 +1,65 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Edit Profile - Trekker Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
+        <div>
+            <h1 class="h2 fw-bold">Edit Profile</h1>
+            <p class="text-secondary">Update your profile display name</p>
+        </div>
+        <div>
+            <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card glass-card border-0 shadow-sm p-4 mb-4" style="max-width: 600px; border-radius: 1rem;">
+        <div class="card-body">
+            <h4 class="fw-bold mb-4"><i class="bi bi-person-lines-fill me-2 text-primary"></i>Profile Details</h4>
+            <form method="POST" action="{{ url_for('user.edit_profile') }}">
+                <div class="mb-3">
+                    <label for="name" class="form-label fw-semibold">Display Name</label>
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="name" name="name" required placeholder="John Doe" value="{{ current_user.name }}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="contact" class="form-label fw-semibold">Contact Number</label>
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="contact" name="contact" placeholder="+91XXXXXXXXXX" value="{{ current_user.contact or '' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="emergency_contact_name" class="form-label fw-semibold">Emergency Contact Name</label>
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="emergency_contact_name" name="emergency_contact_name" placeholder="Name of Emergency Contact" value="{{ current_user.emergency_contact_name or '' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="emergency_contact_phone" class="form-label fw-semibold">Emergency Contact Phone</label>
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="emergency_contact_phone" name="emergency_contact_phone" placeholder="Phone of Emergency Contact" value="{{ current_user.emergency_contact_phone or '' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="blood_group" class="form-label fw-semibold">Blood Group</label>
+                    <select class="form-select bg-dark text-white border-secondary-subtle" id="blood_group" name="blood_group">
+                        <option value="" {% if not current_user.blood_group %}selected{% endif %}>Not Specified</option>
+                        {% for bg in ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] %}
+                            <option value="{{ bg }}" {% if current_user.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label for="medical_conditions" class="form-label fw-semibold">Medical Conditions / Allergies</label>
+                    <textarea class="form-control bg-dark text-white border-secondary-subtle" id="medical_conditions" name="medical_conditions" rows="3" placeholder="Please list any medical issues, asthma, allergies, or none.">{{ current_user.medical_conditions or '' }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary px-4 fw-bold">Save Changes</button>
+                <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary px-4 ms-2">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

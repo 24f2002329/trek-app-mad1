@@ -1,0 +1,137 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}{{ trek.name }} - Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
+        <div>
+            <h1 class="h2 fw-bold">{{ trek.name }}</h1>
+            <p class="text-secondary"><i class="bi bi-geo-alt-fill me-1 text-danger"></i> {{ trek.location }}</p>
+        </div>
+        <div>
+            <a href="{{ url_for('user.list_treks') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i> Browse Treks
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Details Column -->
+        <div class="col-lg-7">
+            <div class="card glass-card border-0 shadow-sm p-4 mb-4" style="border-radius: 1rem;">
+                <div class="card-body p-0">
+                    <h4 class="fw-bold mb-4 text-info"><i class="bi bi-info-circle me-2"></i>Trek Overview</h4>
+                    <p class="text-secondary mb-4">Prepare for an exciting trekking package spanning beautiful regions. Review dates, durations, and guide assignments below.</p>
+                    
+                    <div class="row g-3 py-2 border-top border-secondary-subtle small">
+                        <div class="col-sm-4 text-secondary fw-semibold">Location:</div>
+                        <div class="col-sm-8 text-white">{{ trek.location }}</div>
+
+                        <div class="col-sm-4 text-secondary fw-semibold">Difficulty:</div>
+                        <div class="col-sm-8 text-white fw-semibold">{{ trek.difficulty }}</div>
+
+                        <div class="col-sm-4 text-secondary fw-semibold">Duration:</div>
+                        <div class="col-sm-8 text-white">{{ trek.duration }} Days</div>
+
+                        <div class="col-sm-4 text-secondary fw-semibold">Dates:</div>
+                        <div class="col-sm-8 text-white">
+                            {{ trek.start_date.strftime('%B %d, %Y') }} to {{ trek.end_date.strftime('%B %d, %Y') }}
+                        </div>
+
+                        <div class="col-sm-4 text-secondary fw-semibold">Booking Deadline:</div>
+                        <div class="col-sm-8 text-white">
+                            {% if trek.booking_deadline %}
+                                {{ trek.booking_deadline.strftime('%B %d, %Y %I:%M %p') }} IST
+                            {% else %}
+                                <span class="text-secondary">No deadline</span>
+                            {% endif %}
+                        </div>
+ 
+                        <div class="col-sm-4 text-secondary fw-semibold">Assigned Guide:</div>
+                        <div class="col-sm-8 text-white">
+                            {% if trek.assigned_staff %}
+                                {{ trek.assigned_staff.name }}
+                            {% else %}
+                                <span class="text-secondary small">Guide assignment pending</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if trek.notes %}
+            <div class="card glass-card border-0 shadow-sm p-4 mb-4" style="border-radius: 1rem;">
+                <div class="card-body p-0">
+                    <h4 class="fw-bold mb-3 text-warning"><i class="bi bi-journal-text me-2"></i>Trek Notes & Itinerary</h4>
+                    <div class="text-white small lh-base" style="white-space: pre-line;">{{ trek.notes }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+ 
+        <!-- Booking Action Column -->
+        <div class="col-lg-5">
+            <div class="card glass-card border-0 shadow-sm p-4" style="border-radius: 1rem;">
+                <div class="card-body p-0 d-flex flex-column justify-content-between">
+                    <div>
+                        <h4 class="fw-bold mb-4 text-primary"><i class="bi bi-journal-check me-2"></i>Booking Status</h4>
+                        
+                        <!-- Status Checks -->
+                        {% if trek.status != 'Active' %}
+                            <div class="alert alert-warning border-warning-subtle glass-card mb-4" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                This trek status is currently <strong>{{ trek.status }}</strong> and is not open for new bookings.
+                            </div>
+                        {% elif trek.booking_deadline and now > trek.booking_deadline %}
+                            <div class="alert alert-danger border-danger-subtle glass-card mb-4" role="alert">
+                                <i class="bi bi-calendar-x-fill me-2"></i>
+                                Booking deadline of <strong>{{ trek.booking_deadline.strftime('%B %d, %Y %I:%M %p') }} IST</strong> has passed. Bookings are closed.
+                            </div>
+                        {% elif booking and booking.status == 'Booked' %}
+                            <div class="alert alert-success border-success-subtle glass-card mb-4" role="alert">
+                                <i class="bi bi-check-circle-fill me-2"></i>
+                                You have <strong>already booked</strong> this trek. You can track it under the "My Bookings" tab.
+                            </div>
+                        {% elif trek.available_slots <= 0 %}
+                            <div class="alert alert-danger border-danger-subtle glass-card mb-4" role="alert">
+                                <i class="bi bi-x-octagon-fill me-2"></i>
+                                Sorry, all slots for this trek package are <strong>fully booked</strong>.
+                            </div>
+                        {% else %}
+                            <div class="bg-dark bg-opacity-25 border border-secondary-subtle p-3 rounded mb-4 text-center">
+                                <div class="text-secondary small mb-1">Available Roster Slots</div>
+                                <div class="fs-2 fw-bold text-white mb-1">{{ trek.available_slots }}</div>
+                                <div class="text-secondary small">Secure your booking before slots fill up!</div>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div>
+                        {% if trek.status == 'Active' and (not trek.booking_deadline or now <= trek.booking_deadline) %}
+                            {% if not booking or booking.status == 'Cancelled' %}
+                                {% if trek.available_slots > 0 %}
+                                    <form method="POST" action="{{ url_for('user.book_trek', trek_id=trek.id) }}" onsubmit="return confirm('Are you sure you want to book this trek package?');">
+                                        <button type="submit" class="btn btn-primary w-100 py-2.5 fw-bold">
+                                            <i class="bi bi-bookmark-plus me-1"></i> 
+                                            {% if booking and booking.status == 'Cancelled' %}Re-Confirm Booking{% else %}Book Trek Now{% endif %}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            {% else %}
+                                <a href="{{ url_for('user.bookings') }}" class="btn btn-outline-success w-100 py-2.5 fw-bold">
+                                    <i class="bi bi-journal-text me-1"></i> Go to My Bookings
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <button class="btn btn-secondary w-100 py-2.5 fw-bold" disabled>Bookings Closed</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

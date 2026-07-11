@@ -1,0 +1,135 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}My Bookings - TrekSphere{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
+        <div>
+            <h1 class="h2 fw-bold">My Bookings</h1>
+            <p class="text-secondary">Track booking statuses, view past treks, or cancel active bookings</p>
+        </div>
+        <div>
+            <a href="{{ url_for('user.list_treks') }}" class="btn btn-primary btn-sm fw-semibold">
+                <i class="bi bi-search me-1"></i> Browse More Treks
+            </a>
+        </div>
+    </div>
+
+    <!-- Active Bookings -->
+    <div class="card glass-card border-0 shadow-sm p-4 mb-4" style="border-radius: 1rem;">
+        <div class="card-body p-0">
+            <h4 class="fw-bold mb-3"><i class="bi bi-compass me-2 text-primary"></i>Active Booked Treks</h4>
+            <p class="text-secondary small mb-4">Current or upcoming adventures you are registered for.</p>
+
+            {% if active_bookings %}
+                <div class="table-responsive border-top border-secondary-subtle pt-3">
+                    <table class="table table-dark table-striped table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Trek Name</th>
+                                <th>Dates</th>
+                                <th>Trek Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in active_bookings %}
+                            <tr>
+                                <td><code>#BKN-{{ booking.id }}</code></td>
+                                <td>
+                                    <div class="fw-bold text-primary">{{ booking.trek.name }}</div>
+                                    <div class="text-secondary small">{{ booking.trek.location }}</div>
+                                </td>
+                                <td class="small">
+                                    <div>{{ booking.trek.start_date.strftime('%b %d, %Y') }}</div>
+                                    <div class="text-secondary">to {{ booking.trek.end_date.strftime('%b %d, %Y') }}</div>
+                                </td>
+                                <td>
+                                    {% if booking.trek.status == 'Active' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5">Open</span>
+                                    {% elif booking.trek.status == 'Closed' %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-0.5">Closed</span>
+                                    {% elif booking.trek.status == 'Ongoing' %}
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-0.5">Ongoing</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-0.5">{{ booking.trek.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('user.trek_detail', trek_id=booking.trek.id) }}" class="btn btn-sm btn-outline-info me-2 fw-semibold">
+                                        Details
+                                    </a>
+                                    <form action="{{ url_for('user.cancel_booking', booking_id=booking.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this booking? This will release your reserved slot.');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-x-circle me-1"></i> Cancel Booking
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5 border-top border-secondary-subtle">
+                    <i class="bi bi-journal-text fs-2 text-secondary mb-3 d-block"></i>
+                    <p class="text-secondary mb-0">You have no active bookings currently.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+
+
+    <!-- Cancelled Bookings -->
+    <div class="card glass-card border-0 shadow-sm p-4" style="border-radius: 1rem;">
+        <div class="card-body p-0">
+            <h4 class="fw-bold mb-3"><i class="bi bi-x-circle me-2 text-danger"></i>Cancelled Bookings</h4>
+            <p class="text-secondary small mb-4">Past booking requests that were cancelled.</p>
+
+            {% if cancelled_bookings %}
+                <div class="table-responsive border-top border-secondary-subtle pt-3">
+                    <table class="table table-dark table-striped table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Trek Name</th>
+                                <th>Dates</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in cancelled_bookings %}
+                            <tr>
+                                <td><code>#BKN-{{ booking.id }}</code></td>
+                                <td>
+                                    <div class="fw-bold text-secondary">{{ booking.trek.name }}</div>
+                                    <div class="text-secondary small">{{ booking.trek.location }}</div>
+                                </td>
+                                <td class="small">
+                                    <div>{{ booking.trek.start_date.strftime('%b %d, %Y') }}</div>
+                                    <div class="text-secondary">to {{ booking.trek.end_date.strftime('%b %d, %Y') }}</div>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('user.trek_detail', trek_id=booking.trek_id) }}" class="btn btn-sm btn-outline-primary fw-semibold">
+                                        Re-book
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5 border-top border-secondary-subtle">
+                    <i class="bi bi-emoji-smile fs-2 text-secondary mb-3 d-block"></i>
+                    <p class="text-secondary mb-0">No cancelled bookings found.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

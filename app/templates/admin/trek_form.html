@@ -79,6 +79,17 @@
                         <option value="Cancelled" {% if trek and trek.status=='Cancelled' %}selected{% endif %}>Cancelled</option>
                     </select>
                 </div>
+
+                <div class="col-md-6">
+                    <label for="booking_deadline" class="form-label fw-semibold">Last Booking Date & Time</label>
+                    <input type="datetime-local" class="form-control bg-dark text-white border-secondary-subtle" id="booking_deadline" name="booking_deadline" value="{{ trek.booking_deadline.strftime('%Y-%m-%dT%H:%M') if trek and trek.booking_deadline else '' }}">
+                    <div class="form-text text-secondary">No bookings will be allowed after this deadline (IST).</div>
+                </div>
+
+                <div class="col-md-12">
+                    <label for="notes" class="form-label fw-semibold">Trek Notes / Detailed Itinerary</label>
+                    <textarea class="form-control bg-dark text-white border-secondary-subtle" id="notes" name="notes" rows="4" placeholder="Enter details about gear, route information, difficulty context, etc.">{{ trek.notes if trek and trek.notes else '' }}</textarea>
+                </div>
             </div>
 
             <div class="mt-4">

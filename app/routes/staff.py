@@ -55,6 +55,9 @@ def edit_profile():
         name = request.form.get('name')
         contact = request.form.get('contact')
         experience = request.form.get('experience_years')
+        certifications = request.form.get('certifications')
+        bio = request.form.get('bio')
+        emergency_contact = request.form.get('emergency_contact')
         
         cleaned_phone = clean_and_validate_phone(contact)
         if contact and not cleaned_phone:
@@ -70,6 +73,9 @@ def edit_profile():
         current_user.name = name
         profile.contact = cleaned_phone
         profile.experience_years = experience_years
+        profile.certifications = certifications.strip() if certifications else None
+        profile.bio = bio.strip() if bio else None
+        profile.emergency_contact = emergency_contact.strip() if emergency_contact else None
         db.session.commit()
         flash("Profile updated successfully!", "success")
         return redirect(url_for('staff.dashboard'))

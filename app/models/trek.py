@@ -13,6 +13,8 @@ class Trek(db.Model):
     end_date = db.Column(db.Date, nullable=False)
     status = db.Column(db.String(20), default="Pending")
     assigned_staff_id = db.Column(db.Integer, db.ForeignKey("users.id"))
+    booking_deadline = db.Column(db.DateTime, nullable=True)
+    notes = db.Column(db.Text, nullable=True)
 
     bookings = db.relationship("Booking", backref="trek", lazy=True)
     assigned_staff = db.relationship("User",backref="assigned_treks",foreign_keys=[assigned_staff_id])

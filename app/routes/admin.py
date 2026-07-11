@@ -68,6 +68,16 @@ def create_trek():
         staff_id = request.form.get('assigned_staff_id')
         assigned_staff_id = int(staff_id) if staff_id and staff_id.strip() else None
 
+        booking_deadline_str = request.form.get('booking_deadline')
+        booking_deadline = None
+        if booking_deadline_str and booking_deadline_str.strip():
+            try:
+                booking_deadline = datetime.strptime(booking_deadline_str, '%Y-%m-%dT%H:%M')
+            except ValueError:
+                flash("Invalid format for Last Booking Date and Time.", "danger")
+                return redirect(url_for('admin.create_trek'))
+        notes = request.form.get('notes')
+
         new_trek = Trek(
             name=name,
             location=location,
@@ -77,7 +87,9 @@ def create_trek():
             start_date=start_date,
             end_date=end_date,
             status=status,
-            assigned_staff_id=assigned_staff_id
+            assigned_staff_id=assigned_staff_id,
+            booking_deadline=booking_deadline,
+            notes=notes
         )
         db.session.add(new_trek)
         db.session.commit()
@@ -112,6 +124,17 @@ def edit_trek(trek_id):
         trek.status = request.form.get('status')
         staff_id = request.form.get('assigned_staff_id')
         trek.assigned_staff_id = int(staff_id) if staff_id and staff_id.strip() else None
+
+        booking_deadline_str = request.form.get('booking_deadline')
+        if booking_deadline_str and booking_deadline_str.strip():
+            try:
+                trek.booking_deadline = datetime.strptime(booking_deadline_str, '%Y-%m-%dT%H:%M')
+            except ValueError:
+                flash("Invalid format for Last Booking Date and Time.", "danger")
+                return redirect(url_for('admin.edit_trek', trek_id=trek_id))
+        else:
+            trek.booking_deadline = None
+        trek.notes = request.form.get('notes')
 
         db.session.commit()
         flash("Trek updated successfully!", "success")

@@ -70,7 +70,7 @@
                                     {% else %}
                                     <form action="{{ url_for('staff.update_booking_status', booking_id=booking.id) }}" method="POST" class="d-inline">
                                         <input type="hidden" name="status" value="Booked">
-                                        <button type="submit" class="btn btn-sm btn-success">
+                                        <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Are you sure you want to confirm this booking?');">
                                             <i class="bi bi-check-circle me-1"></i> Confirm
                                         </button>
                                     </form>

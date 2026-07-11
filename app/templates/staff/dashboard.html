@@ -82,6 +82,15 @@
                         <div class="col-sm-5 text-secondary fw-semibold">Experience:</div>
                         <div class="col-sm-7 text-white">{{ profile.experience_years }} years</div>
 
+                        <div class="col-sm-5 text-secondary fw-semibold">Emergency Contact:</div>
+                        <div class="col-sm-7 text-white">{{ profile.emergency_contact or 'Not provided' }}</div>
+
+                        <div class="col-sm-5 text-secondary fw-semibold">Certifications:</div>
+                        <div class="col-sm-7 text-white text-break">{{ profile.certifications or 'None listed' }}</div>
+
+                        <div class="col-sm-5 text-secondary fw-semibold">Bio:</div>
+                        <div class="col-sm-7 text-white text-break">{{ profile.bio or 'No bio provided' }}</div>
+
                         <div class="col-sm-5 text-secondary fw-semibold">Account Status:</div>
                         <div class="col-sm-7">
                             <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5">Approved</span>

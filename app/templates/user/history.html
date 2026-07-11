@@ -1,0 +1,63 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Trekking History - TrekSphere{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
+        <div>
+            <h1 class="h2 fw-bold">Trekking History</h1>
+            <p class="text-secondary">Adventures you have successfully completed in the past</p>
+        </div>
+        <div>
+            <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Trekking History -->
+    <div class="card glass-card border-0 shadow-sm p-4" style="border-radius: 1rem;">
+        <div class="card-body p-0">
+            {% if past_bookings %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-striped table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Trek Name</th>
+                                <th>Dates</th>
+                                <th>Trek Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in past_bookings %}
+                            <tr>
+                                <td><code>#BKN-{{ booking.id }}</code></td>
+                                <td>
+                                    <div class="fw-bold text-success">{{ booking.trek.name }}</div>
+                                    <div class="text-secondary small">{{ booking.trek.location }}</div>
+                                </td>
+                                <td class="small">
+                                    <div>{{ booking.trek.start_date.strftime('%b %d, %Y') }}</div>
+                                    <div class="text-secondary">to {{ booking.trek.end_date.strftime('%b %d, %Y') }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5">Completed</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-emoji-neutral fs-2 text-secondary mb-3 d-block"></i>
+                    <p class="text-secondary mb-0">No past trekking history available.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

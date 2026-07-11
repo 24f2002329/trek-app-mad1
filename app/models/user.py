@@ -13,6 +13,13 @@ class User(db.Model, UserMixin):
     role = db.Column(db.String(20), nullable=False, default="trekker")
     is_active = db.Column(db.Boolean, default=True)
 
+    # Trekker detailed profile columns
+    contact = db.Column(db.String(20))
+    emergency_contact_name = db.Column(db.String(100))
+    emergency_contact_phone = db.Column(db.String(20))
+    medical_conditions = db.Column(db.Text)
+    blood_group = db.Column(db.String(10))
+
     bookings = db.relationship("Booking", backref="user", lazy=True)
 
     def set_password(self, password):

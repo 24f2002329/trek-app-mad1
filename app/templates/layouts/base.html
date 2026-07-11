@@ -41,7 +41,7 @@
     <div class="container-fluid">
       <div class="row">
         <nav class="col-md-3 col-lg-2 d-md-block sidebar p-3">
-          <div class="position-sticky d-flex flex-column justify-content-between" style="min-height: calc(100vh - 2rem);">
+          <div class="d-flex flex-column justify-content-between h-100">
             <div>
               {% if request.endpoint.startswith('admin.') %}
               {# Admin sidebar #}
@@ -118,6 +118,26 @@
                     <i class="bi bi-speedometer2 me-2"></i> Dashboard
                   </a>
                 </li>
+                <li class="nav-item">
+                  <a class="nav-link {{ 'active' if request.endpoint in ['user.list_treks', 'user.trek_detail'] }}" href="{{ url_for('user.list_treks') }}">
+                    <i class="bi bi-compass me-2"></i> Browse Treks
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link {{ 'active' if request.endpoint == 'user.bookings' }}" href="{{ url_for('user.bookings') }}">
+                    <i class="bi bi-journal-text me-2"></i> My Bookings
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link {{ 'active' if request.endpoint == 'user.history' }}" href="{{ url_for('user.history') }}">
+                    <i class="bi bi-clock-history me-2"></i> History
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link {{ 'active' if request.endpoint == 'user.edit_profile' }}" href="{{ url_for('user.edit_profile') }}">
+                    <i class="bi bi-person me-2"></i> Profile
+                  </a>
+                </li>
               </ul>
               {% endif %}
             </div>
@@ -162,7 +182,7 @@
           if (bsToast) {
             bsToast.hide();
           } else {
-            // fallback if bootstrap initialization is deferred
+            // #fallback if bootstrap initialization is deferred
             toastEl.classList.remove('show');
           }
         }, 4000);

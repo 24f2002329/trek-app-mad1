@@ -16,16 +16,20 @@ body {
 
 .gradient-text {
     background: linear-gradient(135deg, #3b82f6, #10b981);
+    background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
 /* Custom Sidebar layout extending Bootstrap */
 .sidebar {
-    min-height: 100vh;
+    position: sticky;
+    top: 0;
+    height: 100vh;
     border-right: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(25, 28, 31, 0.6) !important;
     backdrop-filter: blur(8px);
+    overflow-y: auto;
 }
 
 .sidebar .nav-link {

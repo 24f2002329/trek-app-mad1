@@ -28,3 +28,11 @@ def clean_and_validate_phone(phone_str):
         return cleaned if cleaned.startswith('+') else f"+{cleaned}"
             
     return None
+
+from datetime import datetime, timezone, timedelta
+
+def get_ist_now():
+    return datetime.now(timezone(timedelta(hours=5, minutes=30))).replace(tzinfo=None)
+
+def get_ist_today():
+    return get_ist_now().date()

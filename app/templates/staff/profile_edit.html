@@ -32,9 +32,24 @@
                     <div class="form-text text-secondary">Preferably in standard format (e.g. +91 98765 43210 or 9876543210).</div>
                 </div>
 
-                <div class="mb-4">
+                <div class="mb-3">
                     <label for="experience_years" class="form-label fw-semibold">Years of Experience</label>
                     <input type="number" class="form-control bg-dark text-white border-secondary-subtle" id="experience_years" name="experience_years" min="0" required placeholder="3" value="{{ profile.experience_years }}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="emergency_contact" class="form-label fw-semibold">Emergency Contact</label>
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="emergency_contact" name="emergency_contact" placeholder="Name and Phone of Emergency Contact" value="{{ profile.emergency_contact or '' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="certifications" class="form-label fw-semibold">Certifications & Training</label>
+                    <textarea class="form-control bg-dark text-white border-secondary-subtle" id="certifications" name="certifications" rows="2" placeholder="First Aid, Wilderness Guide Certification, etc.">{{ profile.certifications or '' }}</textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label for="bio" class="form-label fw-semibold">Professional Bio / Specialized Skills</label>
+                    <textarea class="form-control bg-dark text-white border-secondary-subtle" id="bio" name="bio" rows="3" placeholder="Tell trekkers about your alpine experience or specialties.">{{ profile.bio or '' }}</textarea>
                 </div>
 
                 <button type="submit" class="btn btn-primary px-4 fw-bold">Save Changes</button>

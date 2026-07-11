@@ -1,0 +1,109 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Browse Treks - TrekSphere{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
+        <div>
+            <h1 class="h2 fw-bold">Explore Trek Packages</h1>
+            <p class="text-secondary">Find your next hiking adventure and request booking slots</p>
+        </div>
+    </div>
+
+    <!-- Filters Panel -->
+    <div class="card glass-card border-0 shadow-sm p-4 mb-4" style="border-radius: 1rem;">
+        <form method="GET" action="{{ url_for('user.list_treks') }}">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="q" class="form-label small text-secondary fw-semibold">Search Name or Region</label>
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="q" name="q" placeholder="e.g. Everest, Nepal" value="{{ request.args.get('q', '') }}">
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="location" class="form-label small text-secondary fw-semibold">Location</label>
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="location" name="location" placeholder="e.g. Himachal" value="{{ request.args.get('location', '') }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label for="difficulty" class="form-label small text-secondary fw-semibold">Difficulty Level</label>
+                    <select class="form-select bg-dark text-white border-secondary-subtle" id="difficulty" name="difficulty">
+                        <option value="">All Difficulties</option>
+                        <option value="Easy" {% if request.args.get('difficulty') == 'Easy' %}selected{% endif %}>Easy</option>
+                        <option value="Medium" {% if request.args.get('difficulty') == 'Medium' %}selected{% endif %}>Medium</option>
+                        <option value="Hard" {% if request.args.get('difficulty') == 'Hard' %}selected{% endif %}>Hard</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-funnel me-1"></i> Filter</button>
+                    <a href="{{ url_for('user.list_treks') }}" class="btn btn-outline-secondary ms-2 fw-bold"><i class="bi bi-x-lg"></i></a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Treks Grid -->
+    {% if treks %}
+        <div class="row g-4">
+            {% for trek in treks %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card glass-card border-0 shadow-sm h-100" style="border-radius: 1rem; overflow: hidden; transition: transform 0.2s ease;">
+                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2.5 py-1">
+                                    <i class="bi bi-geo-alt-fill me-1"></i> {{ trek.location }}
+                                </span>
+                                {% if trek.difficulty == 'Easy' %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1">Easy</span>
+                                {% elif trek.difficulty == 'Medium' %}
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2.5 py-1">Medium</span>
+                                {% elif trek.difficulty == 'Hard' %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1">Hard</span>
+                                {% endif %}
+                            </div>
+
+                            <h4 class="card-title fw-bold text-white mb-2">{{ trek.name }}</h4>
+                            <p class="text-secondary small mb-1"><i class="bi bi-calendar-event me-1"></i> {{ trek.start_date.strftime('%b %d, %Y') }} ({{ trek.duration }} Days)</p>
+                            <p class="text-secondary small mb-3">
+                                <i class="bi bi-alarm me-1 text-warning"></i> Last Date: 
+                                {% if trek.booking_deadline %}
+                                    <span class="text-warning fw-semibold">{{ trek.booking_deadline.strftime('%b %d, %Y %I:%M %p') }} IST</span>
+                                {% else %}
+                                    <span class="text-secondary">No deadline</span>
+                                {% endif %}
+                            </p>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-4 small text-secondary py-2 border-top border-bottom border-secondary-subtle">
+                                <div>Available Slots:</div>
+                                <div class="fw-bold text-white">
+                                    {% if trek.available_slots > 0 %}
+                                        {{ trek.available_slots }} left
+                                    {% else %}
+                                        <span class="text-danger">Fully Booked</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="{{ url_for('user.trek_detail', trek_id=trek.id) }}" class="btn btn-outline-info w-100 fw-bold mt-2">
+                            View Details <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5 card glass-card border-0 shadow-sm" style="border-radius: 1rem;">
+            <div class="card-body">
+                <i class="bi bi-compass fs-1 text-secondary mb-3 d-block"></i>
+                <h4 class="fw-bold text-white mb-1">No Treks Found</h4>
+                <p class="text-secondary mb-0">Try adjusting your filters or search terms.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

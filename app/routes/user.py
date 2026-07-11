@@ -1,6 +1,10 @@
-from flask import Blueprint, render_template
-from flask_login import login_required
+from flask import Blueprint, render_template, redirect, url_for, flash, request, abort
+from flask_login import login_required, current_user
+from datetime import datetime, date
+from app import db
+from app.models import User, Trek, Booking
 from app.utils.decorators import trekker_required
+from app.utils.helpers import get_ist_now, get_ist_today
 
 user_bp = Blueprint('user', __name__, url_prefix='/user')
 
@@ -12,4 +16,156 @@ def require_user():
 
 @user_bp.route('/dashboard')
 def dashboard():
-    return render_template('user/dashboard.html')
+    # Calculate stats
+    total_bookings = Booking.query.filter_by(user_id=current_user.id).filter(Booking.status != 'Cancelled').count()
+    
+    completed_count = Booking.query.join(Trek).filter(Booking.user_id == current_user.id,
+        Booking.status == 'Booked',(Trek.status == 'Completed') | (Trek.end_date < get_ist_today())).count()
+    
+    active_bookings_count = Booking.query.join(Trek).filter(
+        Booking.user_id == current_user.id, Booking.status == 'Booked',
+        Trek.end_date >= get_ist_today()).count()
+    
+    return render_template('user/dashboard.html', total_bookings=total_bookings, completed_count=completed_count,
+                           active_bookings_count=active_bookings_count)
+
+@user_bp.route('/profile/edit', methods=['GET', 'POST'])
+def edit_profile():
+    if request.method == 'POST':
+        name = request.form.get('name')
+        contact = request.form.get('contact')
+        emergency_contact_name = request.form.get('emergency_contact_name')
+        emergency_contact_phone = request.form.get('emergency_contact_phone')
+        blood_group = request.form.get('blood_group')
+        medical_conditions = request.form.get('medical_conditions')
+
+        if not name or not name.strip():
+            flash("Name cannot be empty.", "danger")
+            return redirect(url_for('user.edit_profile'))
+
+        from app.utils.helpers import clean_and_validate_phone
+        cleaned_phone = clean_and_validate_phone(contact)
+        if contact and not cleaned_phone:
+            flash("Invalid contact number format. Please provide a valid phone number.", "danger")
+            return redirect(url_for('user.edit_profile'))
+
+        cleaned_emerg_phone = clean_and_validate_phone(emergency_contact_phone)
+        if emergency_contact_phone and not cleaned_emerg_phone:
+            flash("Invalid emergency contact phone number. Please provide a valid phone number.", "danger")
+            return redirect(url_for('user.edit_profile'))
+
+        current_user.name = name.strip()
+        current_user.contact = cleaned_phone
+        current_user.emergency_contact_name = emergency_contact_name.strip() if emergency_contact_name else None
+        current_user.emergency_contact_phone = cleaned_emerg_phone
+        current_user.blood_group = blood_group
+        current_user.medical_conditions = medical_conditions.strip() if medical_conditions else None
+
+        db.session.commit()
+        flash("Profile updated successfully!", "success")
+        return redirect(url_for('user.dashboard'))
+    return render_template('user/profile_edit.html')
+
+@user_bp.route('/treks')
+def list_treks():
+    query = Trek.query.filter(Trek.status == 'Active')
+    
+    q = request.args.get('q')
+    difficulty = request.args.get('difficulty')
+    location = request.args.get('location')
+    
+    if q:
+        query = query.filter((Trek.name.ilike(f'%{q}%')) | (Trek.location.ilike(f'%{q}%')))
+    if difficulty:
+        query = query.filter(Trek.difficulty == difficulty)
+    if location:
+        query = query.filter(Trek.location.ilike(f'%{location}%'))
+        
+    treks = query.all()
+    return render_template('user/treks.html', treks=treks)
+
+@user_bp.route('/treks/<int:trek_id>')
+def trek_detail(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+    existing_booking = Booking.query.filter_by(user_id=current_user.id, trek_id=trek_id).first()
+    return render_template('user/trek_detail.html', trek=trek, booking=existing_booking, now=get_ist_now())
+
+@user_bp.route('/treks/<int:trek_id>/book', methods=['POST'])
+def book_trek(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+    if trek.status != 'Active':
+        flash("This trek is currently closed or not open for bookings.", "danger")
+        return redirect(url_for('user.trek_detail', trek_id=trek_id))
+        
+    if trek.booking_deadline and get_ist_now() > trek.booking_deadline:
+        flash("The last booking date and time for this trek has passed.", "danger")
+        return redirect(url_for('user.trek_detail', trek_id=trek_id))
+        
+    existing_booking = Booking.query.filter_by(user_id=current_user.id, trek_id=trek_id).first()
+    if existing_booking and existing_booking.status == 'Booked':
+        flash("You have already booked this trek.", "warning")
+        return redirect(url_for('user.trek_detail', trek_id=trek_id))
+        
+    if trek.available_slots <= 0:
+        flash("Sorry, this trek is fully booked.", "danger")
+        return redirect(url_for('user.trek_detail', trek_id=trek_id))
+        
+    if existing_booking and existing_booking.status == 'Cancelled':
+        existing_booking.status = 'Booked'
+        existing_booking.booking_date = get_ist_now()
+        trek.available_slots -= 1
+        db.session.commit()
+        flash("Trek booked successfully (re-confirmed past booking)!", "success")
+    else:
+        new_booking = Booking(user_id=current_user.id, trek_id=trek_id, status='Booked')
+        trek.available_slots -= 1
+        db.session.add(new_booking)
+        db.session.commit()
+        flash("Trek booked successfully!", "success")
+        
+    return redirect(url_for('user.bookings'))
+
+@user_bp.route('/bookings')
+def bookings():
+    all_bookings = Booking.query.filter_by(user_id=current_user.id).all()
+    
+    active_bookings = []
+    cancelled_bookings = []
+    
+    today = get_ist_today()
+    for b in all_bookings:
+        if b.status == 'Cancelled':
+            cancelled_bookings.append(b)
+        elif b.status == 'Booked':
+            if b.trek.end_date >= today:
+                active_bookings.append(b)
+                
+    return render_template('user/bookings.html', active_bookings=active_bookings, 
+                           cancelled_bookings=cancelled_bookings)
+
+@user_bp.route('/history')
+def history():
+    all_bookings = Booking.query.filter_by(user_id=current_user.id).all()
+    
+    past_bookings = []
+    today = get_ist_today()
+    for b in all_bookings:
+        if b.status == 'Booked' and (b.trek.status == 'Completed' or b.trek.end_date < today):
+            past_bookings.append(b)
+            
+    return render_template('user/history.html', past_bookings=past_bookings)
+
+@user_bp.route('/bookings/<int:booking_id>/cancel', methods=['POST'])
+def cancel_booking(booking_id):
+    booking = Booking.query.get_or_404(booking_id)
+    if booking.user_id != current_user.id:
+        abort(403)
+    if booking.status == 'Cancelled':
+        flash("This booking is already cancelled.", "warning")
+        return redirect(url_for('user.bookings'))
+        
+    booking.status = 'Cancelled'
+    booking.trek.available_slots += 1
+    db.session.commit()
+    flash("Booking cancelled successfully.", "success")
+    return redirect(url_for('user.bookings'))
