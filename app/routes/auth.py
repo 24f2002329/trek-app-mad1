@@ -78,6 +78,12 @@ def login():
         if not user.is_active:
             flash("Your account has been deactivated. Please contact the administrator.", "danger")
             return redirect(back)
+
+        if role_hint and user.role != role_hint:
+            flash(
+                f"Invalid credentials for {role_hint}. Try again","danger")
+            return redirect(back)
+
         if user.role == "staff":
             if not user.staff_profile or user.staff_profile.status != "Approved":
                 flash("Your Trek Staff account is pending approval by the Admin.", "warning")

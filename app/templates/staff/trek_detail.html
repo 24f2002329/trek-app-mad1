@@ -50,22 +50,24 @@
 
                         <div class="col-5 text-secondary">Current Status:</div>
                         <div class="col-7">
-                            {% if trek.status == 'Active' %}
-                            <span class="badge bg-success-subtle text-success border border-success-subtle">Active
-                                (Open)</span>
+                            {% if trek.status == 'Open' %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">Open</span>
+                            {% elif trek.status == 'Pending' %}
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending</span>
+                            {% elif trek.status == 'Approved' %}
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Approved</span>
                             {% elif trek.status == 'Closed' %}
-                            <span
-                                class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Closed</span>
-                            {% elif trek.status == 'Ongoing' %}
-                            <span
-                                class="badge bg-warning-subtle text-warning border border-warning-subtle">Ongoing</span>
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Closed</span>
                             {% elif trek.status == 'Completed' %}
                             <span class="badge bg-info-subtle text-info border border-info-subtle">Completed</span>
                             {% else %}
-                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{
-                                trek.status }}</span>
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ trek.status }}</span>
                             {% endif %}
                         </div>
+                        <div class="col-5 text-secondary">Booked Slots:</div>
+                        <div class="col-7 text-white fw-semibold">{{ trek.bookings | length }}</div>
+                        <div class="col-5 text-secondary">Total Slots:</div>
+                        <div class="col-7 text-white fw-semibold">{{ trek.available_slots }}</div>
                     </div>
                 </div>
             </div>
@@ -80,6 +82,7 @@
             {% endif %}
 
             <!-- Manage Slots Card -->
+             {% if trek.status != 'Completed' %}
             <div class="card glass-card border-0 shadow-sm p-4 mb-4" style="border-radius: 1rem;">
                 <div class="card-body p-0">
                     <h5 class="fw-bold mb-3 text-primary"><i class="bi bi-pie-chart me-2"></i>Manage Slots</h5>
@@ -94,27 +97,65 @@
                     </form>
                 </div>
             </div>
+            {% endif %}
 
             <!-- Manage Status Card -->
             <div class="card glass-card border-0 shadow-sm p-4 mb-4" style="border-radius: 1rem;">
                 <div class="card-body p-0">
-                    <h5 class="fw-bold mb-3 text-warning"><i class="bi bi-flag me-2"></i>Update Trek Status</h5>
-                    <form method="POST" action="{{ url_for('staff.update_status', trek_id=trek.id) }}">
-                        <div class="mb-3">
-                            <label for="status" class="form-label text-secondary small">Select Status</label>
-                            <select class="form-select bg-dark text-white border-secondary-subtle" id="status"
-                                name="status" required>
-                                <option value="Active" {% if trek.status=='Active' %}selected{% endif %}>Active (Open)
-                                </option>
-                                <option value="Closed" {% if trek.status=='Closed' %}selected{% endif %}>Closed</option>
-                                <option value="Ongoing" {% if trek.status=='Ongoing' %}selected{% endif %}>Ongoing
-                                    (Started)</option>
-                                <option value="Completed" {% if trek.status=='Completed' %}selected{% endif %}>Completed
-                                </option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">Update Status</button>
+                    <h5 class="fw-bold mb-3 text-warning"><i class="bi bi-flag me-2"></i>Trek Status</h5>
+
+                    {% if trek.status == 'Open' %}
+                    <p class="text-secondary small mb-3">Trek is open for bookings. You can close registrations manually.</p>
+                    <form method="POST" action="{{ url_for('staff.update_status', trek_id=trek.id) }}" class="d-grid gap-2">
+                        <input type="hidden" name="status" value="Closed">
+                        <button type="submit" class="btn btn-danger btn-sm fw-semibold"
+                            onclick="return confirm('Close registrations for this trek?');">
+                            <i class="bi bi-lock-fill me-1"></i> Close Registrations
+                        </button>
                     </form>
+
+                    {% elif trek.status == 'Closed' %}
+                    <p class="text-secondary small mb-3">Registrations are closed. Start the trek when ready, or re-open bookings.</p>
+                    <div class="d-grid gap-2">
+                        <form method="POST" action="{{ url_for('staff.update_status', trek_id=trek.id) }}">
+                            <input type="hidden" name="status" value="Ongoing">
+                            <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold"
+                                onclick="return confirm('Mark this trek as Ongoing? This will lock all bookings.');">
+                                <i class="bi bi-play-circle-fill me-1"></i> Start Trek
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('staff.update_status', trek_id=trek.id) }}">
+                            <input type="hidden" name="status" value="Open">
+                            <button type="submit" class="btn btn-outline-success btn-sm w-100 fw-semibold">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i> Re-open Registrations
+                            </button>
+                        </form>
+                    </div>
+
+                    {% elif trek.status == 'Ongoing' %}
+                    <p class="text-secondary small mb-3">Trek is currently in progress. Complete it when finished.</p>
+                    <form method="POST" action="{{ url_for('staff.update_status', trek_id=trek.id) }}" class="d-grid">
+                        <input type="hidden" name="status" value="Completed">
+                        <button type="submit" class="btn btn-info btn-sm fw-semibold text-dark"
+                            onclick="return confirm('Mark this trek as Completed?');">
+                            <i class="bi bi-patch-check-fill me-1"></i> Complete Trek
+                        </button>
+                    </form>
+
+                    {% elif trek.status == 'Completed' %}
+                    <div class="alert alert-info border-info-subtle small py-2 mb-0">
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        This trek has been completed. No further actions available.
+                    </div>
+
+                    {% else %}
+                    {# Pending / Approved — staff can't change these, admin controls this #}
+                    <div class="alert alert-secondary border-secondary-subtle small py-2 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Trek is currently <strong>{{ trek.status }}</strong>. Waiting for Admin to open registrations.
+                    </div>
+                    {% endif %}
+
                 </div>
             </div>
         </div>
@@ -124,7 +165,7 @@
             <div class="card glass-card border-0 shadow-sm p-4 h-100" style="border-radius: 1rem;">
                 <div class="card-body p-0">
                     <h4 class="fw-bold mb-3"><i class="bi bi-people me-2 text-success"></i>Registered Trekkers</h4>
-                    <p class="text-secondary small mb-4">View hiker details and toggle their booking statuses if needed.
+                    <p class="text-secondary small mb-4">View hiker details and manage their booking statuses.
                     </p>
 
                     {% if bookings %}
@@ -156,6 +197,9 @@
                                         {% elif booking.status == 'Cancelled' %}
                                         <span
                                             class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-0.5">Cancelled</span>
+                                        {% elif booking.status == 'Completed' %}
+                                        <span
+                                            class="badge bg-info-subtle text-info border border-info-subtle px-2 py-0.5">Completed</span>
                                         {% else %}
                                         <span
                                             class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-0.5">{{
@@ -163,27 +207,25 @@
                                         {% endif %}
                                     </td>
                                     <td class="text-end">
-                                        {% if booking.status == 'Booked' %}
-                                        <form
-                                            action="{{ url_for('staff.update_booking_status', booking_id=booking.id) }}"
-                                            method="POST" class="d-inline">
-                                            <input type="hidden" name="status" value="Cancelled">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                onclick="return confirm('Are you sure you want to cancel this booking?');">
-                                                <i class="bi bi-x-circle me-1"></i> Cancel
-                                            </button>
-                                        </form>
-                                        {% else %}
-                                        <form
-                                            action="{{ url_for('staff.update_booking_status', booking_id=booking.id) }}"
-                                            method="POST" class="d-inline">
-                                            <input type="hidden" name="status" value="Booked">
-                                            <button type="submit" class="btn btn-sm btn-success"
-                                                onclick="return confirm('Are you sure you want to confirm this booking?');">
-                                                <i class="bi bi-check-circle me-1"></i> Confirm
-                                            </button>
-                                        </form>
-                                        {% endif %}
+                                        <div class="d-inline-flex gap-1">
+                                            {% if booking.status == 'Booked' %}
+                                            <form action="{{ url_for('staff.update_booking_status', booking_id=booking.id) }}" method="POST" class="d-inline">
+                                                <input type="hidden" name="status" value="Cancelled">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to cancel this booking?');">
+                                                    <i class="bi bi-x-circle me-1"></i> Cancel
+                                                </button>
+                                            </form>
+                                            {% elif booking.status == 'Cancelled' %}
+                                            <form action="{{ url_for('staff.update_booking_status', booking_id=booking.id) }}" method="POST" class="d-inline">
+                                                <input type="hidden" name="status" value="Booked">
+                                                <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Are you sure you want to confirm this booking?');">
+                                                    <i class="bi bi-check-circle me-1"></i> Confirm
+                                                </button>
+                                            </form>
+                                            {% else %}
+                                            <span class="text-secondary small italic">-</span>
+                                            {% endif %}
+                                        </div>
                                     </td>
                                 </tr>
                                 {% endfor %}

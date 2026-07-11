@@ -79,25 +79,35 @@
                         <h4 class="fw-bold mb-4 text-primary"><i class="bi bi-journal-check me-2"></i>Booking Status</h4>
                         
                         <!-- Status Checks -->
-                        {% if trek.status != 'Active' %}
+                        {% if trek.status == 'Ongoing' %}
+                            <div class="alert alert-warning border-warning-subtle glass-card mb-4" role="alert">
+                                <i class="bi bi-play-circle-fill me-2"></i>
+                                This trek has <strong>already started</strong> and is currently ongoing. Bookings are locked.
+                            </div>
+                        {% elif trek.status == 'Completed' %}
+                            <div class="alert alert-info border-info-subtle glass-card mb-4" role="alert">
+                                <i class="bi bi-patch-check-fill me-2"></i>
+                                This trek has been <strong>completed</strong>. Check your trekking history!
+                            </div>
+                        {% elif trek.status != 'Open' %}
                             <div class="alert alert-warning border-warning-subtle glass-card mb-4" role="alert">
                                 <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                                This trek status is currently <strong>{{ trek.status }}</strong> and is not open for new bookings.
+                                This trek is currently <strong>{{ trek.status }}</strong> and is not open for bookings.
                             </div>
                         {% elif trek.booking_deadline and now > trek.booking_deadline %}
                             <div class="alert alert-danger border-danger-subtle glass-card mb-4" role="alert">
                                 <i class="bi bi-calendar-x-fill me-2"></i>
-                                Booking deadline of <strong>{{ trek.booking_deadline.strftime('%B %d, %Y %I:%M %p') }} IST</strong> has passed. Bookings are closed.
+                                Booking deadline of <strong>{{ trek.booking_deadline.strftime('%B %d, %Y %I:%M %p') }} IST</strong> has passed.
                             </div>
                         {% elif booking and booking.status == 'Booked' %}
                             <div class="alert alert-success border-success-subtle glass-card mb-4" role="alert">
                                 <i class="bi bi-check-circle-fill me-2"></i>
-                                You have <strong>already booked</strong> this trek. You can track it under the "My Bookings" tab.
+                                You have <strong>already booked</strong> this trek. You can track it under "My Bookings".
                             </div>
                         {% elif trek.available_slots <= 0 %}
                             <div class="alert alert-danger border-danger-subtle glass-card mb-4" role="alert">
                                 <i class="bi bi-x-octagon-fill me-2"></i>
-                                Sorry, all slots for this trek package are <strong>fully booked</strong>.
+                                Sorry, all slots for this trek are <strong>fully booked</strong>.
                             </div>
                         {% else %}
                             <div class="bg-dark bg-opacity-25 border border-secondary-subtle p-3 rounded mb-4 text-center">
@@ -110,12 +120,12 @@
 
                     <!-- Action Buttons -->
                     <div>
-                        {% if trek.status == 'Active' and (not trek.booking_deadline or now <= trek.booking_deadline) %}
+                        {% if trek.status == 'Open' and (not trek.booking_deadline or now <= trek.booking_deadline) %}
                             {% if not booking or booking.status == 'Cancelled' %}
                                 {% if trek.available_slots > 0 %}
                                     <form method="POST" action="{{ url_for('user.book_trek', trek_id=trek.id) }}" onsubmit="return confirm('Are you sure you want to book this trek package?');">
                                         <button type="submit" class="btn btn-primary w-100 py-2.5 fw-bold">
-                                            <i class="bi bi-bookmark-plus me-1"></i> 
+                                            <i class="bi bi-bookmark-plus me-1"></i>
                                             {% if booking and booking.status == 'Cancelled' %}Re-Confirm Booking{% else %}Book Trek Now{% endif %}
                                         </button>
                                     </form>
@@ -126,7 +136,11 @@
                                 </a>
                             {% endif %}
                         {% else %}
-                            <button class="btn btn-secondary w-100 py-2.5 fw-bold" disabled>Bookings Closed</button>
+                            <button class="btn btn-secondary w-100 py-2.5 fw-bold" disabled>
+                                {% if trek.status == 'Ongoing' %}Trek In Progress
+                                {% elif trek.status == 'Completed' %}Trek Completed
+                                {% else %}Bookings Closed{% endif %}
+                            </button>
                         {% endif %}
                     </div>
                 </div>

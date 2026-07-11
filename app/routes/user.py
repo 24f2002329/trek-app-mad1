@@ -19,12 +19,9 @@ def dashboard():
     # Calculate stats
     total_bookings = Booking.query.filter_by(user_id=current_user.id).filter(Booking.status != 'Cancelled').count()
     
-    completed_count = Booking.query.join(Trek).filter(Booking.user_id == current_user.id,
-        Booking.status == 'Booked',(Trek.status == 'Completed') | (Trek.end_date < get_ist_today())).count()
-    
-    active_bookings_count = Booking.query.join(Trek).filter(
-        Booking.user_id == current_user.id, Booking.status == 'Booked',
-        Trek.end_date >= get_ist_today()).count()
+    completed_count = Booking.query.join(Trek).filter(Booking.user_id == current_user.id,Booking.status == 'Booked',Trek.status == 'Completed').count()
+
+    active_bookings_count = Booking.query.join(Trek).filter(Booking.user_id == current_user.id,Booking.status == 'Booked',Trek.status.notin_(['Completed'])).count()
     
     return render_template('user/dashboard.html', total_bookings=total_bookings, completed_count=completed_count,
                            active_bookings_count=active_bookings_count)
@@ -68,7 +65,7 @@ def edit_profile():
 
 @user_bp.route('/treks')
 def list_treks():
-    query = Trek.query.filter(Trek.status == 'Active')
+    query = Trek.query.filter(Trek.status == 'Open')
     
     q = request.args.get('q')
     difficulty = request.args.get('difficulty')
@@ -93,7 +90,7 @@ def trek_detail(trek_id):
 @user_bp.route('/treks/<int:trek_id>/book', methods=['POST'])
 def book_trek(trek_id):
     trek = Trek.query.get_or_404(trek_id)
-    if trek.status != 'Active':
+    if trek.status != 'Open':
         flash("This trek is currently closed or not open for bookings.", "danger")
         return redirect(url_for('user.trek_detail', trek_id=trek_id))
         
@@ -114,14 +111,19 @@ def book_trek(trek_id):
         existing_booking.status = 'Booked'
         existing_booking.booking_date = get_ist_now()
         trek.available_slots -= 1
-        db.session.commit()
-        flash("Trek booked successfully (re-confirmed past booking)!", "success")
     else:
         new_booking = Booking(user_id=current_user.id, trek_id=trek_id, status='Booked')
         trek.available_slots -= 1
         db.session.add(new_booking)
-        db.session.commit()
+
+    ## Auto-close trek when all slots are taken
+    if trek.available_slots <= 0:
+        trek.status = 'Closed'
+        flash("Trek booked successfully! All slots are now full, registrations have been closed.", "success")
+    else:
         flash("Trek booked successfully!", "success")
+
+    db.session.commit()
         
     return redirect(url_for('user.bookings'))
 
@@ -132,27 +134,21 @@ def bookings():
     active_bookings = []
     cancelled_bookings = []
     
-    today = get_ist_today()
     for b in all_bookings:
         if b.status == 'Cancelled':
             cancelled_bookings.append(b)
-        elif b.status == 'Booked':
-            if b.trek.end_date >= today:
-                active_bookings.append(b)
-                
-    return render_template('user/bookings.html', active_bookings=active_bookings, 
+        elif b.status == 'Booked' and b.trek.status != 'Completed':
+            active_bookings.append(b)
+
+    return render_template('user/bookings.html', active_bookings=active_bookings,
                            cancelled_bookings=cancelled_bookings)
 
 @user_bp.route('/history')
 def history():
     all_bookings = Booking.query.filter_by(user_id=current_user.id).all()
     
-    past_bookings = []
-    today = get_ist_today()
-    for b in all_bookings:
-        if b.status == 'Booked' and (b.trek.status == 'Completed' or b.trek.end_date < today):
-            past_bookings.append(b)
-            
+    past_bookings = [b for b in all_bookings if b.status == 'Booked' and b.trek.status == 'Completed']
+
     return render_template('user/history.html', past_bookings=past_bookings)
 
 @user_bp.route('/bookings/<int:booking_id>/cancel', methods=['POST'])
@@ -163,9 +159,15 @@ def cancel_booking(booking_id):
     if booking.status == 'Cancelled':
         flash("This booking is already cancelled.", "warning")
         return redirect(url_for('user.bookings'))
-        
+    if booking.trek.status in ['Ongoing', 'Completed']:
+        flash("You cannot cancel a booking once the trek has started or completed.", "danger")
+        return redirect(url_for('user.bookings'))
+
     booking.status = 'Cancelled'
     booking.trek.available_slots += 1
+    ## If trek was auto-closed due to full slots, reopen it
+    if booking.trek.status == 'Closed' and booking.trek.available_slots > 0:
+        booking.trek.status = 'Open'
     db.session.commit()
     flash("Booking cancelled successfully.", "success")
     return redirect(url_for('user.bookings'))

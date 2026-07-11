@@ -1,7 +1,7 @@
 import os
-from flask import Flask, render_template
+from flask import Flask, render_template, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager
+from flask_login import LoginManager, current_user
 from dotenv import load_dotenv
 
 from config import DevConfig, ProdConfig
@@ -51,6 +51,13 @@ def create_app():
 
     @app.route('/')
     def home():
+        if current_user.is_authenticated:
+            if current_user.role == 'admin':
+                return redirect(url_for('admin.dashboard'))
+            elif current_user.role == 'staff':
+                return redirect(url_for('staff.dashboard'))
+            else:
+                return redirect(url_for('user.dashboard'))
         return render_template("index.html")
 
     return app

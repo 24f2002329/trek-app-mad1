@@ -23,7 +23,7 @@ def dashboard():
     total_bookings = 0
     active_treks_count = 0
     for trek in assigned_treks:
-        if trek.status == 'Active':
+        if trek.status == 'Open':
             active_treks_count += 1
         count = Booking.query.filter_by(trek_id=trek.id).filter(Booking.status != 'Cancelled').count()
         total_bookings += count
@@ -36,15 +36,19 @@ def list_treks():
     profile = current_user.staff_profile
     if not profile:
         abort(404)
-    assigned_treks = Trek.query.filter_by(assigned_staff_id=current_user.id).all()
-    
-    # Calculate active bookings for each trek (exclude Cancelled)
+    all_treks = Trek.query.filter_by(assigned_staff_id=current_user.id).all()
+
+    active_treks = [t for t in all_treks if t.status != 'Completed']
+    completed_treks = [t for t in all_treks if t.status == 'Completed']
+
+    ## Calculate booking counts for each trek (except Cancelled)
     trek_bookings_counts = {}
-    for trek in assigned_treks:
+    for trek in all_treks:
         count = Booking.query.filter_by(trek_id=trek.id).filter(Booking.status != 'Cancelled').count()
         trek_bookings_counts[trek.id] = count
-        
-    return render_template('staff/treks.html', assigned_treks=assigned_treks, bookings_counts=trek_bookings_counts)
+
+    return render_template('staff/treks.html', active_treks=active_treks,
+        completed_treks=completed_treks, bookings_counts=trek_bookings_counts)
 
 @staff_bp.route('/profile/edit', methods=['GET', 'POST'])
 def edit_profile():
@@ -117,7 +121,7 @@ def update_status(trek_id):
         flash("You are not authorized to manage this trek.", "danger")
         return redirect(url_for('staff.dashboard'))
     status = request.form.get('status')
-    if status not in ['Active', 'Closed', 'Ongoing', 'Completed']:
+    if status not in ['Pending', 'Approved', 'Open', 'Closed', 'Ongoing', 'Completed']:
         flash("Invalid trek status selected.", "danger")
         return redirect(url_for('staff.trek_detail', trek_id=trek_id))
 
@@ -133,15 +137,34 @@ def update_booking_status(booking_id):
         flash("You are not authorized to manage participants for this trek.", "danger")
         return redirect(url_for('staff.dashboard'))
     
-    status = request.form.get('status')
-    if status not in ['Booked', 'Cancelled']:
+    if booking.trek.status in ['Ongoing', 'Completed']:
+        flash("Cannot modify booking status once the trek has started or completed.", "danger")
+        return redirect(request.referrer or url_for('staff.trek_detail', trek_id=booking.trek_id))
+
+    old_status = booking.status
+    new_status = request.form.get('status')
+    if new_status not in ['Booked', 'Cancelled']:
         flash("Invalid status selected.", "danger")
         return redirect(url_for('staff.trek_detail', trek_id=booking.trek_id))
         
-    booking.status = status
+    if new_status == old_status:
+        flash(f"Booking status is already {new_status}.", "warning")
+        return redirect(request.referrer or url_for('staff.trek_detail', trek_id=booking.trek_id))
+
+    ## Adjust slot counts based on status transition
+    if old_status == 'Booked' and new_status == 'Cancelled':
+        booking.trek.available_slots += 1
+    elif old_status == 'Cancelled' and new_status == 'Booked':
+        if booking.trek.available_slots <= 0:
+            flash("Cannot confirm booking. No available slots left for this trek.", "danger")
+            return redirect(request.referrer or url_for('staff.trek_detail', trek_id=booking.trek_id))
+        booking.trek.available_slots -= 1
+
+    booking.status = new_status
     db.session.commit()
-    flash(f"Participant booking status updated to {status}.", "success")
-    # Redirect back to the page the user was on (Participants or Trek Details)
+    flash(f"Participant booking status updated to {new_status}.", "success")
+
+    ## Redirect back to the page the user was on (Participants or Trek Details)
     next_url = request.referrer or url_for('staff.trek_detail', trek_id=booking.trek_id)
     return redirect(next_url)
 

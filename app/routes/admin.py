@@ -121,7 +121,8 @@ def edit_trek(trek_id):
             flash("Invalid date format.", "danger")
             return redirect(url_for('admin.edit_trek', trek_id=trek_id))
 
-        trek.status = request.form.get('status')
+        status = request.form.get('status')
+        trek.status = status
         staff_id = request.form.get('assigned_staff_id')
         trek.assigned_staff_id = int(staff_id) if staff_id and staff_id.strip() else None
 

@@ -55,30 +55,8 @@
         <p class="lead text-secondary">Trekking Management App</p>
     </div>
 
-    {% if current_user.is_authenticated %}
-    <div class="card glass-card user-card text-center p-4 border-0 shadow-sm mb-3">
-        <div class="card-body">
-            <p class="text-secondary mb-3">You're signed in as <strong>{{ current_user.name }}</strong></p>
-            {% if current_user.role == 'admin' %}
-            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-danger px-4 fw-bold me-2">
-                <i class="bi bi-speedometer2 me-1"></i> Admin Dashboard
-            </a>
-            {% elif current_user.role == 'staff' %}
-            <a href="{{ url_for('staff.dashboard') }}" class="btn btn-info px-4 fw-bold me-2 text-white">
-                <i class="bi bi-speedometer2 me-1"></i> Staff Dashboard
-            </a>
-            {% else %}
-            <a href="{{ url_for('user.dashboard') }}" class="btn btn-success px-4 fw-bold me-2">
-                <i class="bi bi-speedometer2 me-1"></i> My Dashboard
-            </a>
-            {% endif %}
-            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-secondary px-4 fw-bold">Logout</a>
-        </div>
-    </div>
 
-    {% else %}
     <div class="row g-4 justify-content-center auth-cards-row">
-
         <!-- Admin Card -->
         <div class="col-12 col-md-4">
             <div class="card glass-card auth-card auth-card-admin border-0 shadow-sm h-100 text-center p-4">
@@ -136,7 +114,6 @@
             </div>
         </div>
     </div>
-    {% endif %}
 
     <footer class="w-100 text-center text-secondary mt-5 pt-4 border-top border-secondary-subtle small" style="max-width: 900px;">
         <p class="mb-0">© 2026 TrekSphere. Designed for adventure seekers. All rights reserved.</p>

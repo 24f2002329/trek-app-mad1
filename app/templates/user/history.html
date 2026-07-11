@@ -28,6 +28,7 @@
                                 <th>Booking ID</th>
                                 <th>Trek Name</th>
                                 <th>Dates</th>
+                                <th>Booking Status</th>
                                 <th>Trek Status</th>
                             </tr>
                         </thead>
@@ -36,7 +37,7 @@
                             <tr>
                                 <td><code>#BKN-{{ booking.id }}</code></td>
                                 <td>
-                                    <div class="fw-bold text-success">{{ booking.trek.name }}</div>
+                                    <div class="fw-bold">{{ booking.trek.name }}</div>
                                     <div class="text-secondary small">{{ booking.trek.location }}</div>
                                 </td>
                                 <td class="small">
@@ -44,7 +45,14 @@
                                     <div class="text-secondary">to {{ booking.trek.end_date.strftime('%b %d, %Y') }}</div>
                                 </td>
                                 <td>
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5">Completed</span>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5">
+                                        <i class="bi bi-bookmark-check me-1"></i>Booked
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-0.5">
+                                        <i class="bi bi-patch-check me-1"></i>Completed
+                                    </span>
                                 </td>
                             </tr>
                             {% endfor %}

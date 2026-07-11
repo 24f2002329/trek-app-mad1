@@ -74,9 +74,11 @@
                     <label for="status" class="form-label fw-semibold">Status</label>
                     <select class="form-select bg-dark text-white border-secondary-subtle" id="status" name="status" required>
                         <option value="Pending" {% if trek and trek.status=='Pending' %}selected{% endif %}>Pending</option>
-                        <option value="Active" {% if trek and trek.status=='Active' %}selected{% endif %}>Active</option>
+                        <option value="Approved" {% if trek and trek.status=='Approved' %}selected{% endif %}>Approved</option>
+                        <option value="Open" {% if trek and trek.status=='Open' %}selected{% endif %}>Open</option>
+                        <option value="Closed" {% if trek and trek.status=='Closed' %}selected{% endif %}>Closed</option>
+                        <option value="Ongoing" {% if trek and trek.status=='Ongoing' %}selected{% endif %}>Ongoing</option>
                         <option value="Completed" {% if trek and trek.status=='Completed' %}selected{% endif %}>Completed</option>
-                        <option value="Cancelled" {% if trek and trek.status=='Cancelled' %}selected{% endif %}>Cancelled</option>
                     </select>
                 </div>
 

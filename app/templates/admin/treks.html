@@ -84,10 +84,16 @@
                             {% endif %}
                         </td>
                         <td>
-                            {% if trek.status == 'Active' %}
-                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1">Active</span>
+                            {% if trek.status == 'Open' %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1">Open</span>
                             {% elif trek.status == 'Pending' %}
                             <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2.5 py-1">Pending</span>
+                            {% elif trek.status == 'Approved' %}
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1">Approved</span>
+                            {% elif trek.status == 'Closed' %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1">Closed</span>
+                            {% elif trek.status == 'Ongoing' %}
+                            <span class="badge bg-warning text-dark border border-warning px-2.5 py-1">Ongoing</span>
                             {% elif trek.status == 'Completed' %}
                             <span class="badge bg-info-subtle text-info border border-info-subtle px-2.5 py-1">Completed</span>
                             {% else %}
