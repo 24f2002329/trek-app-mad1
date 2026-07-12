@@ -142,5 +142,95 @@
             </div>
         </div>
     </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mt-4 mb-2">
+        <div class="col-12 col-lg-6">
+            <div class="card glass-card border-0 shadow-sm p-4">
+                <div class="card-body p-0">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-info me-2"></i>My Bookings by Status</h5>
+                    <div style="position: relative; height:300px;">
+                        <canvas id="userBookingsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="card glass-card border-0 shadow-sm p-4">
+                <div class="card-body p-0">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-compass text-success me-2"></i>Trek Difficulty Experience</h5>
+                    <div style="position: relative; height:300px;">
+                        <canvas id="userDifficultyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. User Bookings by Status Chart
+    const statusData = {{ booking_status_stats|tojson }};
+    const statusLabels = Object.keys(statusData).length ? Object.keys(statusData) : ['No Data'];
+    const statusValues = Object.keys(statusData).length ? Object.values(statusData) : [0];
+
+    new Chart(document.getElementById('userBookingsChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                data: statusValues,
+                backgroundColor: ['#10b981', '#ef4444', '#f59e0b'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#e5e7eb' }
+                }
+            }
+        }
+    });
+
+    // 2. User Trek Difficulty Experience Chart
+    const diffData = {{ difficulty_stats|tojson }};
+    const diffLabels = Object.keys(diffData).length ? Object.keys(diffData) : ['No Data'];
+    const diffValues = Object.keys(diffData).length ? Object.values(diffData) : [0];
+
+    new Chart(document.getElementById('userDifficultyChart'), {
+        type: 'bar',
+        data: {
+            labels: diffLabels,
+            datasets: [{
+                label: 'Treks Booked',
+                data: diffValues,
+                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'],
+                borderWidth: 0,
+                borderRadius: 6,
+                maxBarThickness: 35
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: { ticks: { color: '#e5e7eb', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                y: { ticks: { color: '#e5e7eb' }, grid: { display: false } }
+            }
+        }
+    });
+});
+</script>
 {% endblock %}

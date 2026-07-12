@@ -16,15 +16,20 @@ def require_user():
 
 @user_bp.route('/dashboard')
 def dashboard():
-    # Calculate stats
     total_bookings = Booking.query.filter_by(user_id=current_user.id).filter(Booking.status != 'Cancelled').count()
-    
     completed_count = Booking.query.join(Trek).filter(Booking.user_id == current_user.id,Booking.status == 'Booked',Trek.status == 'Completed').count()
-
     active_bookings_count = Booking.query.join(Trek).filter(Booking.user_id == current_user.id,Booking.status == 'Booked',Trek.status.notin_(['Completed'])).count()
     
+    booking_status_data = db.session.query(Booking.status, db.func.count(Booking.id)).filter(Booking.user_id == current_user.id).group_by(Booking.status).all()
+    booking_status_stats = {status: count for status, count in booking_status_data}
+    
+    difficulty_data = db.session.query(Trek.difficulty, db.func.count(Booking.id)).join(Booking).filter(Booking.user_id == current_user.id).group_by(Trek.difficulty).all()
+    difficulty_stats = {diff: count for diff, count in difficulty_data}
+    
     return render_template('user/dashboard.html', total_bookings=total_bookings, completed_count=completed_count,
-                           active_bookings_count=active_bookings_count)
+                           active_bookings_count=active_bookings_count,
+                           booking_status_stats=booking_status_stats,
+                           difficulty_stats=difficulty_stats)
 
 @user_bp.route('/profile/edit', methods=['GET', 'POST'])
 def edit_profile():

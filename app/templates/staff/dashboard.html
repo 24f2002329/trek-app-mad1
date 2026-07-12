@@ -138,5 +138,109 @@
             </div>
         </div>
     </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mt-4 mb-2">
+        <div class="col-12 col-lg-6">
+            <div class="card glass-card border-0 shadow-sm p-4">
+                <div class="card-body p-0">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-people text-info me-2"></i>Participants per Assigned Trek</h5>
+                    <div style="position: relative; height:300px;">
+                        <canvas id="participantsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="card glass-card border-0 shadow-sm p-4">
+                <div class="card-body p-0">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-pie-chart text-success me-2"></i>Slot Utilization (Booked vs Available)</h5>
+                    <div style="position: relative; height:300px;">
+                        <canvas id="slotsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const trekStats = {{ trek_stats|tojson }};
+    
+    const labels = trekStats.map(t => t.name);
+    const bookedSlots = trekStats.map(t => t.booked_slots);
+    const availableSlots = trekStats.map(t => t.available_slots);
+
+    // 1. Participant count chart
+    new Chart(document.getElementById('participantsChart'), {
+        type: 'bar',
+        data: {
+            labels: labels.length ? labels : ['No Treks'],
+            datasets: [{
+                label: 'Active Hikers',
+                data: bookedSlots.length ? bookedSlots : [0],
+                backgroundColor: '#3b82f6',
+                borderRadius: 6,
+                borderWidth: 0,
+                maxBarThickness: 45
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: { ticks: { color: '#e5e7eb' }, grid: { display: false } },
+                y: { ticks: { color: '#e5e7eb', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.1)' } }
+            }
+        }
+    });
+
+    // 2. Slot Utilization stacked chart
+    new Chart(document.getElementById('slotsChart'), {
+        type: 'bar',
+        data: {
+            labels: labels.length ? labels : ['No Treks'],
+            datasets: [
+                {
+                    label: 'Booked Slots',
+                    data: bookedSlots.length ? bookedSlots : [0],
+                    backgroundColor: '#10b981',
+                    borderRadius: 6,
+                    borderWidth: 0,
+                    maxBarThickness: 45
+                },
+                {
+                    label: 'Remaining Slots',
+                    data: availableSlots.length ? availableSlots : [0],
+                    backgroundColor: '#ef4444',
+                    borderRadius: 6,
+                    borderWidth: 0,
+                    maxBarThickness: 45
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { stacked: true, ticks: { color: '#e5e7eb' }, grid: { display: false } },
+                y: { stacked: true, ticks: { color: '#e5e7eb', stepSize: 5 }, grid: { color: 'rgba(255,255,255,0.1)' } }
+            },
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#e5e7eb' }
+                }
+            }
+        }
+    });
+});
+</script>
 {% endblock %}

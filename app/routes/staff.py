@@ -22,14 +22,21 @@ def dashboard():
     
     total_bookings = 0
     active_treks_count = 0
+    trek_stats = []
     for trek in assigned_treks:
         if trek.status == 'Open':
             active_treks_count += 1
         count = Booking.query.filter_by(trek_id=trek.id).filter(Booking.status != 'Cancelled').count()
         total_bookings += count
+        trek_stats.append({
+            "name": trek.name,
+            "booked_slots": count,
+            "available_slots": trek.available_slots
+        })
         
     return render_template('staff/dashboard.html', profile=profile, total_treks=len(assigned_treks),
-                           active_treks_count=active_treks_count, total_bookings=total_bookings)
+                           active_treks_count=active_treks_count, total_bookings=total_bookings,
+                           trek_stats=trek_stats)
 
 @staff_bp.route('/treks')
 def list_treks():

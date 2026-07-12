@@ -56,6 +56,40 @@
     </div>
 </div>
 
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-4">
+        <div class="card glass-card border-0 shadow-sm p-4">
+            <div class="card-body p-0">
+                <h5 class="fw-bold mb-3"><i class="bi bi-pie-chart text-primary me-2"></i>Treks by Difficulty</h5>
+                <div style="position: relative; height:250px;">
+                    <canvas id="difficultyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="card glass-card border-0 shadow-sm p-4">
+            <div class="card-body p-0">
+                <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart text-success me-2"></i>Booking Status</h5>
+                <div style="position: relative; height:250px;">
+                    <canvas id="bookingChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="card glass-card border-0 shadow-sm p-4">
+            <div class="card-body p-0">
+                <h5 class="fw-bold mb-3"><i class="bi bi-people text-info me-2"></i>User Roles</h5>
+                <div style="position: relative; height:250px;">
+                    <canvas id="roleChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Recent Activity Card -->
 <div class="card glass-card border-0 shadow-sm p-4">
     <div class="card-body p-0">
@@ -70,4 +104,96 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Difficulty Chart
+    const diffData = {{ difficulty_stats|tojson }};
+    const diffLabels = Object.keys(diffData).length ? Object.keys(diffData) : ['No Data'];
+    const diffValues = Object.keys(diffData).length ? Object.values(diffData) : [0];
+    
+    new Chart(document.getElementById('difficultyChart'), {
+        type: 'doughnut',
+        data: {
+            labels: diffLabels,
+            datasets: [{
+                data: diffValues,
+                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#e5e7eb' }
+                }
+            }
+        }
+    });
+
+    // 2. Booking Chart
+    const bookData = {{ booking_stats|tojson }};
+    const bookLabels = Object.keys(bookData).length ? Object.keys(bookData) : ['No Data'];
+    const bookValues = Object.keys(bookData).length ? Object.values(bookData) : [0];
+    
+    new Chart(document.getElementById('bookingChart'), {
+        type: 'bar',
+        data: {
+            labels: bookLabels,
+            datasets: [{
+                label: 'Bookings Count',
+                data: bookValues,
+                backgroundColor: ['#10b981', '#ef4444', '#f59e0b'],
+                borderWidth: 0,
+                borderRadius: 6,
+                maxBarThickness: 45
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: { ticks: { color: '#e5e7eb' }, grid: { display: false } },
+                y: { ticks: { color: '#e5e7eb', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.1)' } }
+            }
+        }
+    });
+
+    // 3. Role Chart
+    const roleData = {{ role_stats|tojson }};
+    const roleLabels = Object.keys(roleData).length ? Object.keys(roleData) : ['No Data'];
+    const roleValues = Object.keys(roleData).length ? Object.values(roleData) : [0];
+    
+    new Chart(document.getElementById('roleChart'), {
+        type: 'pie',
+        data: {
+            labels: roleLabels,
+            datasets: [{
+                data: roleValues,
+                backgroundColor: ['#06b6d4', '#6366f1', '#ec4899'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#e5e7eb' }
+                }
+            }
+        }
+    });
+});
+</script>
 {% endblock %}

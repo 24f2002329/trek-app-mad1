@@ -21,12 +21,20 @@ def dashboard():
     total_bookings = Booking.query.count()
     pending_staff = StaffProfile.query.filter_by(status='Pending').count()
     
-    return render_template('admin/dashboard.html', 
-                           total_treks=total_treks,
-                           total_trekkers=total_trekkers, 
-                           total_staff=total_staff,
-                           total_bookings=total_bookings,
-                           pending_staff=pending_staff)
+    
+    difficulty_data = db.session.query(Trek.difficulty, db.func.count(Trek.id)).group_by(Trek.difficulty).all()
+    difficulty_stats = {diff: count for diff, count in difficulty_data}
+    
+    booking_data = db.session.query(Booking.status, db.func.count(Booking.id)).group_by(Booking.status).all()
+    booking_stats = {status: count for status, count in booking_data}
+    
+    role_data = db.session.query(User.role, db.func.count(User.id)).group_by(User.role).all()
+    role_stats = {role: count for role, count in role_data}
+    
+    return render_template('admin/dashboard.html', total_treks=total_treks, total_trekkers=total_trekkers, 
+                           total_staff=total_staff, total_bookings=total_bookings, pending_staff=pending_staff,
+                           difficulty_stats=difficulty_stats, booking_stats=booking_stats,
+                           role_stats=role_stats)
 
 # Trek Management
 @admin_bp.route('/treks')
