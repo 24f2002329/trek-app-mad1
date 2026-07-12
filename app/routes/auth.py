@@ -104,9 +104,9 @@ def register():
             return redirect_dashboard()
         return redirect(url_for('home'))
 
-    name = request.form.get('name')
-    email = request.form.get('email')
-    password = request.form.get('password')
+    name = request.form.get('name', '').strip()
+    email = request.form.get('email', '').strip()
+    password = request.form.get('password', '')
     role = request.form.get('role', 'trekker')
 
     ##Choose where to send back on failure
@@ -115,6 +115,23 @@ def register():
     if role not in ['trekker', 'staff']:
         flash("Invalid role selection.", "danger")
         return redirect(url_for('home'))
+
+    import re
+    if not name or len(name) < 2 or len(name) > 50:
+        flash("Full name must be between 2 and 50 characters.", "danger")
+        return redirect(back)
+    if not re.match(r"^[a-zA-Z\s\-']+$", name):
+        flash("Full name can only contain letters, spaces, hyphens, or apostrophes.", "danger")
+        return redirect(back)
+
+    email_regex = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+    if not email or not re.match(email_regex, email):
+        flash("Please enter a valid email address.", "danger")
+        return redirect(back)
+
+    if not password or len(password) < 8 or len(password) > 64 or password.strip() == "":
+        flash("Password must be between 8 and 64 characters long and cannot be just spaces.", "danger")
+        return redirect(back)
 
     from app import db
     from app.models import User, StaffProfile
@@ -128,17 +145,21 @@ def register():
     db.session.add(new_user)
 
     if role == 'staff':
-        contact = request.form.get('contact')
+        contact = request.form.get('contact', '').strip()
         from app.utils.helpers import clean_and_validate_phone
         cleaned_contact = clean_and_validate_phone(contact)
         if not cleaned_contact:
-            flash("Invalid phone number format. Please enter a valid 10-digit mobile number.", "danger")
+            flash("Invalid phone number format. Please enter a valid mobile number.", "danger")
             return redirect(back)
 
+        exp_str = request.form.get('experience_years', '0').strip()
         try:
-            experience_years = int(request.form.get('experience_years', 0))
+            experience_years = int(exp_str)
+            if experience_years < 0 or experience_years > 50:
+                raise ValueError()
         except ValueError:
-            experience_years = 0
+            flash("Years of experience must be an integer between 0 and 50.", "danger")
+            return redirect(back)
 
         new_profile = StaffProfile(
             contact=cleaned_contact,

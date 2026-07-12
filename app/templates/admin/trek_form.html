@@ -15,20 +15,19 @@
     </div>
 </div>
 
-<!-- Form Card -->
 <div class="card glass-card border-0 shadow-sm p-4 mb-4" style="max-width: 700px; border-radius: 1rem;">
     <div class="card-body">
         <h4 class="fw-bold mb-4"><i class="bi bi-compass-fill me-2 text-primary"></i>Trek Details</h4>
-        <form method="POST" action="{{ action_url }}">
+        <form id="trekForm" method="POST" action="{{ action_url }}">
             <div class="row g-3">
                 <div class="col-md-12">
                     <label for="name" class="form-label fw-semibold">Trek Name</label>
-                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="name" name="name" required placeholder="Himalayan Ridge Pass" value="{{ trek.name if trek else '' }}">
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="name" name="name" required minlength="3" maxlength="100" placeholder="Himalayan Ridge Pass" value="{{ trek.name if trek else '' }}">
                 </div>
 
                 <div class="col-md-6">
                     <label for="location" class="form-label fw-semibold">Location</label>
-                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="location" name="location" required placeholder="Himachal Pradesh, India" value="{{ trek.location if trek else '' }}">
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="location" name="location" required minlength="3" maxlength="100" placeholder="Himachal Pradesh, India" value="{{ trek.location if trek else '' }}">
                 </div>
 
                 <div class="col-md-6">
@@ -42,12 +41,12 @@
 
                 <div class="col-md-6">
                     <label for="duration" class="form-label fw-semibold">Duration (Days)</label>
-                    <input type="number" class="form-control bg-dark text-white border-secondary-subtle" id="duration" name="duration" min="1" required placeholder="5" value="{{ trek.duration if trek else '' }}">
+                    <input type="number" class="form-control bg-dark text-white border-secondary-subtle" id="duration" name="duration" min="1" max="365" required placeholder="5" value="{{ trek.duration if trek else '' }}">
                 </div>
 
                 <div class="col-md-6">
                     <label for="available_slots" class="form-label fw-semibold">Available Slots</label>
-                    <input type="number" class="form-control bg-dark text-white border-secondary-subtle" id="available_slots" name="available_slots" min="0" required placeholder="20" value="{{ trek.available_slots if trek else '' }}">
+                    <input type="number" class="form-control bg-dark text-white border-secondary-subtle" id="available_slots" name="available_slots" min="0" max="1000" required placeholder="20" value="{{ trek.available_slots if trek else '' }}">
                 </div>
 
                 <div class="col-md-6">
@@ -101,4 +100,36 @@
         </form>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('trekForm');
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+    const bookingDeadlineInput = document.getElementById('booking_deadline');
+
+    form.addEventListener('submit', (e) => {
+        const startVal = new Date(startDateInput.value + 'T00:00:00');
+        const endVal = new Date(endDateInput.value + 'T00:00:00');
+
+        if (endVal < startVal) {
+            alert('End Date must be on or after Start Date.');
+            e.preventDefault();
+            return;
+        }
+
+        if (bookingDeadlineInput.value) {
+            const deadlineVal = new Date(bookingDeadlineInput.value);
+            const startValWithTime = new Date(startDateInput.value + 'T23:59:59');
+            if (deadlineVal > startValWithTime) {
+                alert('Booking Deadline must be before or on the Start Date.');
+                e.preventDefault();
+                return;
+            }
+        }
+    });
+});
+</script>
 {% endblock %}

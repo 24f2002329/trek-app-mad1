@@ -34,15 +34,32 @@ def dashboard():
 @user_bp.route('/profile/edit', methods=['GET', 'POST'])
 def edit_profile():
     if request.method == 'POST':
-        name = request.form.get('name')
-        contact = request.form.get('contact')
-        emergency_contact_name = request.form.get('emergency_contact_name')
-        emergency_contact_phone = request.form.get('emergency_contact_phone')
-        blood_group = request.form.get('blood_group')
-        medical_conditions = request.form.get('medical_conditions')
+        name = request.form.get('name', '').strip()
+        contact = request.form.get('contact', '').strip()
+        emergency_contact_name = request.form.get('emergency_contact_name', '').strip()
+        emergency_contact_phone = request.form.get('emergency_contact_phone', '').strip()
+        blood_group = request.form.get('blood_group', '').strip()
+        medical_conditions = request.form.get('medical_conditions', '').strip()
 
-        if not name or not name.strip():
-            flash("Name cannot be empty.", "danger")
+        import re
+        if not name or len(name) < 2 or len(name) > 50:
+            flash("Display name must be between 2 and 50 characters.", "danger")
+            return redirect(url_for('user.edit_profile'))
+        if not re.match(r"^[a-zA-Z\s\-']+$", name):
+            flash("Display name can only contain letters, spaces, hyphens, or apostrophes.", "danger")
+            return redirect(url_for('user.edit_profile'))
+
+        if emergency_contact_name:
+            if len(emergency_contact_name) < 2 or len(emergency_contact_name) > 50:
+                flash("Emergency contact name must be between 2 and 50 characters.", "danger")
+                return redirect(url_for('user.edit_profile'))
+            if not re.match(r"^[a-zA-Z\s\-']+$", emergency_contact_name):
+                flash("Emergency contact name can only contain letters, spaces, hyphens, or apostrophes.", "danger")
+                return redirect(url_for('user.edit_profile'))
+
+        allowed_bg = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-']
+        if blood_group and blood_group not in allowed_bg:
+            flash("Invalid blood group selected.", "danger")
             return redirect(url_for('user.edit_profile'))
 
         from app.utils.helpers import clean_and_validate_phone
@@ -56,12 +73,12 @@ def edit_profile():
             flash("Invalid emergency contact phone number. Please provide a valid phone number.", "danger")
             return redirect(url_for('user.edit_profile'))
 
-        current_user.name = name.strip()
+        current_user.name = name
         current_user.contact = cleaned_phone
-        current_user.emergency_contact_name = emergency_contact_name.strip() if emergency_contact_name else None
-        current_user.emergency_contact_phone = cleaned_emerg_phone
-        current_user.blood_group = blood_group
-        current_user.medical_conditions = medical_conditions.strip() if medical_conditions else None
+        current_user.emergency_contact_name = emergency_contact_name if emergency_contact_name else None
+        current_user.emergency_contact_phone = cleaned_emerg_phone if cleaned_emerg_phone else None
+        current_user.blood_group = blood_group if blood_group else None
+        current_user.medical_conditions = medical_conditions if medical_conditions else None
 
         db.session.commit()
         flash("Profile updated successfully!", "success")
@@ -128,7 +145,13 @@ def book_trek(trek_id):
     else:
         flash("Trek booked successfully!", "success")
 
-    db.session.commit()
+    from sqlalchemy.exc import IntegrityError
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        flash("You have already booked this trek.", "warning")
+        return redirect(url_for('user.trek_detail', trek_id=trek_id))
         
     return redirect(url_for('user.bookings'))
 

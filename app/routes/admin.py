@@ -55,23 +55,40 @@ def create_trek():
     approved_staff = User.query.filter_by(role='staff').join(StaffProfile).filter(StaffProfile.status == 'Approved').all()
     
     if request.method == 'POST':
-        name = request.form.get('name')
-        location = request.form.get('location')
+        name = request.form.get('name', '').strip()
+        location = request.form.get('location', '').strip()
         difficulty = request.form.get('difficulty')
+        
+        if not name or len(name) < 3 or len(name) > 100:
+            flash("Trek name must be between 3 and 100 characters.", "danger")
+            return redirect(url_for('admin.create_trek'))
+            
+        if not location or len(location) < 3 or len(location) > 100:
+            flash("Location must be between 3 and 100 characters.", "danger")
+            return redirect(url_for('admin.create_trek'))
+
         try:
             duration = int(request.form.get('duration'))
             available_slots = int(request.form.get('available_slots'))
+            if duration < 1 or duration > 365:
+                raise ValueError("Duration out of bounds")
+            if available_slots < 0 or available_slots > 1000:
+                raise ValueError("Slots out of bounds")
         except (ValueError, TypeError):
-            flash("Invalid numeric value for duration or slots.", "danger")
+            flash("Duration must be between 1 and 365 days, and slots must be between 0 and 1000.", "danger")
             return redirect(url_for('admin.create_trek'))
             
         try:
             start_date = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
             end_date = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
         except (ValueError, TypeError):
-            flash("Invalid date format.", "danger")
+            flash("Invalid date format. Use YYYY-MM-DD.", "danger")
             return redirect(url_for('admin.create_trek'))
             
+        if end_date < start_date:
+            flash("End Date must be on or after Start Date.", "danger")
+            return redirect(url_for('admin.create_trek'))
+
         status = request.form.get('status', 'Pending')
         staff_id = request.form.get('assigned_staff_id')
         assigned_staff_id = int(staff_id) if staff_id and staff_id.strip() else None
@@ -81,6 +98,9 @@ def create_trek():
         if booking_deadline_str and booking_deadline_str.strip():
             try:
                 booking_deadline = datetime.strptime(booking_deadline_str, '%Y-%m-%dT%H:%M')
+                if booking_deadline.date() > start_date:
+                    flash("Booking deadline must be on or before the Trek Start Date.", "danger")
+                    return redirect(url_for('admin.create_trek'))
             except ValueError:
                 flash("Invalid format for Last Booking Date and Time.", "danger")
                 return redirect(url_for('admin.create_trek'))
@@ -112,22 +132,47 @@ def edit_trek(trek_id):
     approved_staff = User.query.filter_by(role='staff').join(StaffProfile).filter(StaffProfile.status == 'Approved').all()
 
     if request.method == 'POST':
-        trek.name = request.form.get('name')
-        trek.location = request.form.get('location')
-        trek.difficulty = request.form.get('difficulty')
-        try:
-            trek.duration = int(request.form.get('duration'))
-            trek.available_slots = int(request.form.get('available_slots'))
-        except (ValueError, TypeError):
-            flash("Invalid numeric value for duration or slots.", "danger")
+        name = request.form.get('name', '').strip()
+        location = request.form.get('location', '').strip()
+        difficulty = request.form.get('difficulty')
+
+        if not name or len(name) < 3 or len(name) > 100:
+            flash("Trek name must be between 3 and 100 characters.", "danger")
+            return redirect(url_for('admin.edit_trek', trek_id=trek_id))
+            
+        if not location or len(location) < 3 or len(location) > 100:
+            flash("Location must be between 3 and 100 characters.", "danger")
             return redirect(url_for('admin.edit_trek', trek_id=trek_id))
 
         try:
-            trek.start_date = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
-            trek.end_date = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
+            duration = int(request.form.get('duration'))
+            available_slots = int(request.form.get('available_slots'))
+            if duration < 1 or duration > 365:
+                raise ValueError("Duration out of bounds")
+            if available_slots < 0 or available_slots > 1000:
+                raise ValueError("Slots out of bounds")
         except (ValueError, TypeError):
-            flash("Invalid date format.", "danger")
+            flash("Duration must be between 1 and 365 days, and slots must be between 0 and 1000.", "danger")
             return redirect(url_for('admin.edit_trek', trek_id=trek_id))
+
+        try:
+            start_date = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
+            end_date = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
+        except (ValueError, TypeError):
+            flash("Invalid date format. Use YYYY-MM-DD.", "danger")
+            return redirect(url_for('admin.edit_trek', trek_id=trek_id))
+
+        if end_date < start_date:
+            flash("End Date must be on or after Start Date.", "danger")
+            return redirect(url_for('admin.edit_trek', trek_id=trek_id))
+
+        trek.name = name
+        trek.location = location
+        trek.difficulty = difficulty
+        trek.duration = duration
+        trek.available_slots = available_slots
+        trek.start_date = start_date
+        trek.end_date = end_date
 
         status = request.form.get('status')
         trek.status = status
@@ -137,7 +182,11 @@ def edit_trek(trek_id):
         booking_deadline_str = request.form.get('booking_deadline')
         if booking_deadline_str and booking_deadline_str.strip():
             try:
-                trek.booking_deadline = datetime.strptime(booking_deadline_str, '%Y-%m-%dT%H:%M')
+                booking_deadline = datetime.strptime(booking_deadline_str, '%Y-%m-%dT%H:%M')
+                if booking_deadline.date() > start_date:
+                    flash("Booking deadline must be on or before the Trek Start Date.", "danger")
+                    return redirect(url_for('admin.edit_trek', trek_id=trek_id))
+                trek.booking_deadline = booking_deadline
             except ValueError:
                 flash("Invalid format for Last Booking Date and Time.", "danger")
                 return redirect(url_for('admin.edit_trek', trek_id=trek_id))
@@ -161,7 +210,7 @@ def delete_trek(trek_id):
     flash("Trek deleted successfully.", "success")
     return redirect(url_for('admin.treks'))
 
-# Hiker/Trekker User Management
+# Trekker User Management
 @admin_bp.route('/users')
 def users():
     q = request.args.get('q', '').strip()
@@ -209,20 +258,40 @@ def staffs():
 @admin_bp.route('/staffs/create', methods=['GET', 'POST'])
 def create_staff():
     if request.method == 'POST':
-        name = request.form.get('name')
-        email = request.form.get('email')
-        contact = request.form.get('contact')
+        name = request.form.get('name', '').strip()
+        email = request.form.get('email', '').strip()
+        contact = request.form.get('contact', '').strip()
+        password = request.form.get('password', '')
+
+        import re
+        if not name or len(name) < 2 or len(name) > 50:
+            flash("Full name must be between 2 and 50 characters.", "danger")
+            return redirect(url_for('admin.create_staff'))
+        if not re.match(r"^[a-zA-Z\s\-']+$", name):
+            flash("Full name can only contain letters, spaces, hyphens, or apostrophes.", "danger")
+            return redirect(url_for('admin.create_staff'))
+
+        email_regex = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+        if not email or not re.match(email_regex, email):
+            flash("Please enter a valid email address.", "danger")
+            return redirect(url_for('admin.create_staff'))
         from app.utils.helpers import clean_and_validate_phone
         cleaned_contact = clean_and_validate_phone(contact)
         if not cleaned_contact:
-            flash("Invalid phone number format. Please enter a valid 10-digit mobile number.", "danger")
+            flash("Invalid phone number format. Please enter a valid mobile number.", "danger")
             return redirect(url_for('admin.create_staff'))
 
         try:
             experience_years = int(request.form.get('experience_years', 0))
+            if experience_years < 0 or experience_years > 50:
+                raise ValueError()
         except ValueError:
-            experience_years = 0
-        password = request.form.get('password')
+            flash("Years of experience must be an integer between 0 and 50.", "danger")
+            return redirect(url_for('admin.create_staff'))
+
+        if not password or len(password) < 8 or len(password) > 64 or password.strip() == "":
+            flash("Password must be between 8 and 64 characters long and cannot be just spaces.", "danger")
+            return redirect(url_for('admin.create_staff'))
 
         if User.query.filter_by(email=email).first():
             flash("Email already registered.", "danger")

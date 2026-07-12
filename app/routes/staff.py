@@ -63,30 +63,46 @@ def edit_profile():
     if not profile:
         abort(404)
     if request.method == 'POST':
-        name = request.form.get('name')
-        contact = request.form.get('contact')
-        experience = request.form.get('experience_years')
-        certifications = request.form.get('certifications')
-        bio = request.form.get('bio')
-        emergency_contact = request.form.get('emergency_contact')
-        
+        name = request.form.get('name', '').strip()
+        contact = request.form.get('contact', '').strip()
+        experience = request.form.get('experience_years', '0').strip()
+        certifications = request.form.get('certifications', '').strip()
+        bio = request.form.get('bio', '').strip()
+        emergency_contact = request.form.get('emergency_contact', '').strip()
+
+        import re
+        if not name or len(name) < 2 or len(name) > 50:
+            flash("Full name must be between 2 and 50 characters.", "danger")
+            return redirect(url_for('staff.edit_profile'))
+        if not re.match(r"^[a-zA-Z\s\-']+$", name):
+            flash("Full name can only contain letters, spaces, hyphens, or apostrophes.", "danger")
+            return redirect(url_for('staff.edit_profile'))
+
+        from app.utils.helpers import clean_and_validate_phone
         cleaned_phone = clean_and_validate_phone(contact)
         if contact and not cleaned_phone:
             flash("Invalid phone number format. Please provide a valid number.", "danger")
             return redirect(url_for('staff.edit_profile'))
             
         try:
-            experience_years = int(experience) if experience else 0
+            experience_years = int(experience)
+            if experience_years < 0 or experience_years > 50:
+                raise ValueError()
         except ValueError:
-            flash("Experience years must be a number.", "danger")
+            flash("Years of experience must be an integer between 0 and 50.", "danger")
             return redirect(url_for('staff.edit_profile'))
+
+        if emergency_contact:
+            if len(emergency_contact) < 2 or len(emergency_contact) > 100:
+                flash("Emergency contact details must be between 2 and 100 characters.", "danger")
+                return redirect(url_for('staff.edit_profile'))
 
         current_user.name = name
         profile.contact = cleaned_phone
         profile.experience_years = experience_years
-        profile.certifications = certifications.strip() if certifications else None
-        profile.bio = bio.strip() if bio else None
-        profile.emergency_contact = emergency_contact.strip() if emergency_contact else None
+        profile.certifications = certifications if certifications else None
+        profile.bio = bio if bio else None
+        profile.emergency_contact = emergency_contact if emergency_contact else None
         db.session.commit()
         flash("Profile updated successfully!", "success")
         return redirect(url_for('staff.dashboard'))

@@ -15,54 +15,62 @@
                 <p class="text-secondary small mb-0">Your account will be reviewed by an Admin before activation</p>
             </div>
 
-            <form method="POST" action="{{ url_for('auth.register') }}">
-                <input type="hidden" name="role" value="staff">
+            <form id="registerForm" method="POST" action="{{ url_for('auth.register') }}">
+                 <input type="hidden" name="role" value="staff">
 
-                <div class="mb-3">
-                    <label for="name" class="form-label fw-semibold">Full Name</label>
-                    <input type="text" class="form-control" id="name" name="name" required placeholder="Jane Doe" autofocus>
-                </div>
+                 <div class="mb-3">
+                     <label for="name" class="form-label fw-semibold">Full Name</label>
+                     <input type="text" class="form-control" id="name" name="name" required 
+                           minlength="2" maxlength="50" pattern="^[a-zA-Z\s\-']+$"
+                           title="Full Name must be between 2 and 50 characters, containing only letters, spaces, hyphens, or apostrophes."
+                           placeholder="Jane Doe" autofocus>
+                 </div>
 
-                <div class="mb-3">
-                    <label for="email" class="form-label fw-semibold">Email Address</label>
-                    <input type="email" class="form-control" id="email" name="email" required placeholder="jane@trekstaff.com">
-                </div>
+                 <div class="mb-3">
+                     <label for="email" class="form-label fw-semibold">Email Address</label>
+                     <input type="email" class="form-control" id="email" name="email" required placeholder="jane@trekstaff.com">
+                 </div>
 
-                <div class="mb-3">
-                    <label for="contact" class="form-label fw-semibold">Contact Number</label>
-                    <input type="text" class="form-control" id="contact" name="contact" required placeholder="+919876543210">
-                </div>
+                 <div class="mb-3">
+                     <label for="contact" class="form-label fw-semibold">Contact Number</label>
+                     <input type="tel" class="form-control" id="contact" name="contact" required 
+                            pattern="^\+?[0-9\s\-()]{10,20}$"
+                            title="Please enter a valid mobile number (e.g. 9876543210 or +919876543210)"
+                            placeholder="+919876543210">
+                 </div>
 
-                <div class="mb-3">
-                    <label for="experience_years" class="form-label fw-semibold">Years of Experience</label>
-                    <input type="number" class="form-control" id="experience_years" name="experience_years" min="0" required placeholder="3">
-                </div>
+                 <div class="mb-3">
+                     <label for="experience_years" class="form-label fw-semibold">Years of Experience</label>
+                     <input type="number" class="form-control" id="experience_years" name="experience_years" min="0" max="50" required placeholder="3">
+                 </div>
 
-                <div class="mb-4">
-                    <label for="password" class="form-label fw-semibold">Password</label>
-                    <input type="password" class="form-control" id="password" name="password" required placeholder="••••••••">
-                </div>
+                 <div class="mb-4">
+                     <label for="password" class="form-label fw-semibold">Password</label>
+                     <input type="password" class="form-control" id="password" name="password" required 
+                            minlength="8" maxlength="64" placeholder="••••••••">
+                     <div class="form-text text-secondary">Password must be at least 8 characters long.</div>
+                 </div>
 
-                <div class="alert alert-info border-info-subtle small py-2 mb-3">
-                    <i class="bi bi-info-circle me-1"></i>
-                    After registration, your account will be <strong>pending Admin approval</strong> before you can log in.
-                </div>
+                 <div class="alert alert-info border-info-subtle small py-2 mb-3">
+                     <i class="bi bi-info-circle me-1"></i>
+                     After registration, your account will be <strong>pending Admin approval</strong> before you can log in.
+                 </div>
 
-                <button type="submit" class="btn btn-info w-100 py-2 fw-bold text-white">
-                    <i class="bi bi-person-plus me-2"></i>Register as Staff
-                </button>
-            </form>
+                 <button type="submit" class="btn btn-info w-100 py-2 fw-bold text-white">
+                     <i class="bi bi-person-plus me-2"></i>Register as Staff
+                 </button>
+             </form>
 
-            <p class="text-center mt-4 mb-1 text-secondary small">
-                Already registered?
-                <a href="{{ url_for('auth.login_staff') }}" class="text-info fw-bold text-decoration-none">Sign in here</a>
-            </p>
-            <p class="text-center mb-0">
-                <a href="{{ url_for('home') }}" class="text-secondary text-decoration-none small">
-                    <i class="bi bi-arrow-left me-1"></i>Back to Home
-                </a>
-            </p>
-        </div>
-    </div>
-</div>
-{% endblock %}
+             <p class="text-center mt-4 mb-1 text-secondary small">
+                 Already registered?
+                 <a href="{{ url_for('auth.login_staff') }}" class="text-info fw-bold text-decoration-none">Sign in here</a>
+             </p>
+             <p class="text-center mb-0">
+                 <a href="{{ url_for('home') }}" class="text-secondary text-decoration-none small">
+                     <i class="bi bi-arrow-left me-1"></i>Back to Home
+                 </a>
+             </p>
+         </div>
+     </div>
+ </div>
+ {% endblock %}

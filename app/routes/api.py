@@ -107,20 +107,51 @@ def create_trek():
     if not all(field in data for field in required_fields):
         return jsonify({"error": "Missing required fields."}), 400
         
+    name = str(data.get('name', '')).strip()
+    location = str(data.get('location', '')).strip()
+    difficulty = str(data.get('difficulty', '')).strip()
+    
+    if len(name) < 3 or len(name) > 100:
+        return jsonify({"error": "Trek name must be between 3 and 100 characters."}), 400
+        
+    if len(location) < 3 or len(location) > 100:
+        return jsonify({"error": "Location must be between 3 and 100 characters."}), 400
+        
+    if difficulty not in ['Easy', 'Medium', 'Hard']:
+        return jsonify({"error": "Difficulty level must be Easy, Medium, or Hard."}), 400
+
+    try:
+        duration = int(data['duration'])
+        available_slots = int(data['available_slots'])
+        if duration < 1 or duration > 365:
+            raise ValueError()
+        if available_slots < 0 or available_slots > 1000:
+            raise ValueError()
+    except (ValueError, TypeError):
+        return jsonify({"error": "Duration must be between 1 and 365 days, and slots must be between 0 and 1000."}), 400
+
     try:
         start_date = datetime.strptime(data['start_date'], '%Y-%m-%d').date()
         end_date = datetime.strptime(data['end_date'], '%Y-%m-%d').date()
+    except (ValueError, TypeError):
+        return jsonify({"error": "Invalid date format. Use YYYY-MM-DD."}), 400
         
+    if end_date < start_date:
+        return jsonify({"error": "End Date must be on or after Start Date."}), 400
+
+    try:
         booking_deadline = None
         if data.get('booking_deadline'):
             booking_deadline = datetime.fromisoformat(data['booking_deadline'])
+            if booking_deadline.date() > start_date:
+                return jsonify({"error": "Booking deadline must be on or before the Trek Start Date."}), 400
             
         trek = Trek(
-            name=data['name'],
-            location=data['location'],
-            difficulty=data['difficulty'],
-            duration=int(data['duration']),
-            available_slots=int(data['available_slots']),
+            name=name,
+            location=location,
+            difficulty=difficulty,
+            duration=duration,
+            available_slots=available_slots,
             start_date=start_date,
             end_date=end_date,
             status=data.get('status', 'Pending'),
@@ -142,27 +173,64 @@ def update_trek(trek_id):
     user = require_auth(role='staff', trek=trek)
     
     data = request.get_json() or {}
+    
+    new_name = str(data.get('name', trek.name)).strip()
+    new_location = str(data.get('location', trek.location)).strip()
+    new_difficulty = str(data.get('difficulty', trek.difficulty)).strip()
+    
+    if len(new_name) < 3 or len(new_name) > 100:
+        return jsonify({"error": "Trek name must be between 3 and 100 characters."}), 400
+    if len(new_location) < 3 or len(new_location) > 100:
+        return jsonify({"error": "Location must be between 3 and 100 characters."}), 400
+    if new_difficulty not in ['Easy', 'Medium', 'Hard']:
+        return jsonify({"error": "Difficulty level must be Easy, Medium, or Hard."}), 400
+        
     try:
-        if 'name' in data:
-            trek.name = data['name']
-        if 'location' in data:
-            trek.location = data['location']
-        if 'difficulty' in data:
-            trek.difficulty = data['difficulty']
-        if 'duration' in data:
-            trek.duration = int(data['duration'])
-        if 'available_slots' in data:
-            trek.available_slots = int(data['available_slots'])
-        if 'start_date' in data:
-            trek.start_date = datetime.strptime(data['start_date'], '%Y-%m-%d').date()
-        if 'end_date' in data:
-            trek.end_date = datetime.strptime(data['end_date'], '%Y-%m-%d').date()
+        new_duration = int(data.get('duration', trek.duration))
+        new_slots = int(data.get('available_slots', trek.available_slots))
+        if new_duration < 1 or new_duration > 365:
+            raise ValueError()
+        if new_slots < 0 or new_slots > 1000:
+            raise ValueError()
+    except (ValueError, TypeError):
+        return jsonify({"error": "Duration must be between 1 and 365 days, and slots must be between 0 and 1000."}), 400
+
+    try:
+        new_start = datetime.strptime(data['start_date'], '%Y-%m-%d').date() if 'start_date' in data else trek.start_date
+        new_end = datetime.strptime(data['end_date'], '%Y-%m-%d').date() if 'end_date' in data else trek.end_date
+    except (ValueError, TypeError):
+        return jsonify({"error": "Invalid date format. Use YYYY-MM-DD."}), 400
+        
+    if new_end < new_start:
+        return jsonify({"error": "End Date must be on or after Start Date."}), 400
+
+    new_deadline = trek.booking_deadline
+    if 'booking_deadline' in data:
+        if data['booking_deadline']:
+            try:
+                new_deadline = datetime.fromisoformat(data['booking_deadline'])
+            except ValueError:
+                return jsonify({"error": "Invalid date-time format for booking deadline."}), 400
+        else:
+            new_deadline = None
+
+    if new_deadline and new_deadline.date() > new_start:
+        return jsonify({"error": "Booking deadline must be on or before the Trek Start Date."}), 400
+
+    try:
+        trek.name = new_name
+        trek.location = new_location
+        trek.difficulty = new_difficulty
+        trek.duration = new_duration
+        trek.available_slots = new_slots
+        trek.start_date = new_start
+        trek.end_date = new_end
+        
         if 'status' in data:
             trek.status = data['status']
         if 'assigned_staff_id' in data and user.role == 'admin':
             trek.assigned_staff_id = data['assigned_staff_id']
-        if 'booking_deadline' in data:
-            trek.booking_deadline = datetime.fromisoformat(data['booking_deadline']) if data['booking_deadline'] else None
+        trek.booking_deadline = new_deadline
         if 'notes' in data:
             trek.notes = data['notes']
             
@@ -260,6 +328,7 @@ def create_booking():
     if trek.available_slots <= 0:
         return jsonify({"error": "No available slots left."}), 400
         
+    from sqlalchemy.exc import IntegrityError
     try:
         if existing_booking and existing_booking.status == 'Cancelled':
             existing_booking.status = 'Booked'
@@ -278,6 +347,9 @@ def create_booking():
             
         db.session.commit()
         return jsonify({"message": "Booking successful.", "booking_id": booking_id}), 201
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"error": "You have already booked this trek."}), 400
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": str(e)}), 400
@@ -393,14 +465,57 @@ def create_user():
     require_auth(role='admin')
     data = request.get_json() or {}
     
-    email = data.get('email')
-    password = data.get('password')
-    name = data.get('name')
-    role = data.get('role', 'trekker')
+    email = str(data.get('email', '')).strip()
+    password = str(data.get('password', ''))
+    name = str(data.get('name', '')).strip()
+    role = str(data.get('role', 'trekker')).strip()
     
     if not email or not password or not name:
         return jsonify({"error": "Missing required user fields."}), 400
         
+    import re
+    if len(name) < 2 or len(name) > 50 or not re.match(r"^[a-zA-Z\s\-']+$", name):
+        return jsonify({"error": "Full name must be between 2 and 50 characters and contain only letters, spaces, hyphens, or apostrophes."}), 400
+
+    email_regex = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+    if not re.match(email_regex, email):
+        return jsonify({"error": "Invalid email address format."}), 400
+
+    if len(password) < 8 or len(password) > 64 or password.strip() == "":
+        return jsonify({"error": "Password must be between 8 and 64 characters long and cannot be just spaces."}), 400
+
+    if role not in ['admin', 'staff', 'trekker']:
+        return jsonify({"error": "Invalid user role."}), 400
+
+    from app.utils.helpers import clean_and_validate_phone
+    contact = data.get('contact')
+    cleaned_contact = None
+    if contact:
+        contact = str(contact).strip()
+        cleaned_contact = clean_and_validate_phone(contact)
+        if not cleaned_contact:
+            return jsonify({"error": "Invalid contact number format."}), 400
+
+    emergency_contact_phone = data.get('emergency_contact_phone')
+    cleaned_emerg_phone = None
+    if emergency_contact_phone:
+        emergency_contact_phone = str(emergency_contact_phone).strip()
+        cleaned_emerg_phone = clean_and_validate_phone(emergency_contact_phone)
+        if not cleaned_emerg_phone:
+            return jsonify({"error": "Invalid emergency contact phone number."}), 400
+
+    emergency_contact_name = data.get('emergency_contact_name')
+    if emergency_contact_name:
+        emergency_contact_name = str(emergency_contact_name).strip()
+        if len(emergency_contact_name) < 2 or len(emergency_contact_name) > 50 or not re.match(r"^[a-zA-Z\s\-']+$", emergency_contact_name):
+            return jsonify({"error": "Emergency contact name must be between 2 and 50 characters and contain only letters, spaces, hyphens, or apostrophes."}), 400
+            
+    blood_group = data.get('blood_group')
+    if blood_group:
+        blood_group = str(blood_group).strip()
+        if blood_group not in ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-']:
+            return jsonify({"error": "Invalid blood group."}), 400
+
     if User.query.filter_by(email=email).first():
         return jsonify({"error": "Email already registered."}), 400
         
@@ -409,11 +524,11 @@ def create_user():
             name=name,
             email=email,
             role=role,
-            contact=data.get('contact'),
-            emergency_contact_name=data.get('emergency_contact_name'),
-            emergency_contact_phone=data.get('emergency_contact_phone'),
+            contact=cleaned_contact,
+            emergency_contact_name=emergency_contact_name if emergency_contact_name else None,
+            emergency_contact_phone=cleaned_emerg_phone if cleaned_emerg_phone else None,
             medical_conditions=data.get('medical_conditions'),
-            blood_group=data.get('blood_group')
+            blood_group=blood_group if blood_group else None
         )
         new_user.set_password(password)
         db.session.add(new_user)
@@ -432,21 +547,65 @@ def update_user(user_id):
         
     u = User.query.get_or_404(user_id)
     data = request.get_json() or {}
+    
+    import re
+    from app.utils.helpers import clean_and_validate_phone
+    
     try:
         if 'name' in data:
-            u.name = data['name']
+            name = str(data['name']).strip()
+            if len(name) < 2 or len(name) > 50 or not re.match(r"^[a-zA-Z\s\-']+$", name):
+                return jsonify({"error": "Full name must be between 2 and 50 characters and contain only letters, spaces, hyphens, or apostrophes."}), 400
+            u.name = name
+            
         if 'contact' in data:
-            u.contact = data['contact']
+            contact = data['contact']
+            if contact:
+                contact = str(contact).strip()
+                cleaned_contact = clean_and_validate_phone(contact)
+                if not cleaned_contact:
+                    return jsonify({"error": "Invalid contact number format."}), 400
+                u.contact = cleaned_contact
+            else:
+                u.contact = None
+                
         if 'emergency_contact_name' in data:
-            u.emergency_contact_name = data['emergency_contact_name']
+            emergency_contact_name = data['emergency_contact_name']
+            if emergency_contact_name:
+                emergency_contact_name = str(emergency_contact_name).strip()
+                if len(emergency_contact_name) < 2 or len(emergency_contact_name) > 50 or not re.match(r"^[a-zA-Z\s\-']+$", emergency_contact_name):
+                    return jsonify({"error": "Emergency contact name must be between 2 and 50 characters and contain only letters, spaces, hyphens, or apostrophes."}), 400
+                u.emergency_contact_name = emergency_contact_name
+            else:
+                u.emergency_contact_name = None
+                
         if 'emergency_contact_phone' in data:
-            u.emergency_contact_phone = data['emergency_contact_phone']
+            emergency_contact_phone = data['emergency_contact_phone']
+            if emergency_contact_phone:
+                emergency_contact_phone = str(emergency_contact_phone).strip()
+                cleaned_emerg_phone = clean_and_validate_phone(emergency_contact_phone)
+                if not cleaned_emerg_phone:
+                    return jsonify({"error": "Invalid emergency contact phone number."}), 400
+                u.emergency_contact_phone = cleaned_emerg_phone
+            else:
+                u.emergency_contact_phone = None
+                
         if 'medical_conditions' in data:
             u.medical_conditions = data['medical_conditions']
+            
         if 'blood_group' in data:
-            u.blood_group = data['blood_group']
+            blood_group = data['blood_group']
+            if blood_group:
+                blood_group = str(blood_group).strip()
+                if blood_group not in ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-']:
+                    return jsonify({"error": "Invalid blood group."}), 400
+                u.blood_group = blood_group
+            else:
+                u.blood_group = None
+                
         if 'is_active' in data and user.role == 'admin':
             u.is_active = bool(data['is_active'])
+            
         if 'role' in data and user.role == 'admin':
             u.role = data['role']
             
