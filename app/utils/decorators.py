@@ -25,6 +25,9 @@ def staff_required(f):
         if not current_user.is_authenticated or current_user.role != 'staff':
             flash("Access denied. Staff role required.", "danger")
             return redirect(url_for('home'))
+        if not current_user.staff_profile or current_user.staff_profile.status != 'Approved':
+            flash("Access denied. Your staff account is pending approval by the Admin.", "warning")
+            return redirect(url_for('home'))
         return f(*args, **kwargs)
     return decorated_function
 

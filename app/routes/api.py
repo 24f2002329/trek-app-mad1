@@ -18,12 +18,18 @@ def get_authenticated_user():
         user = User.query.filter_by(email=auth.username).first()
         if user and user.check_password(auth.password):
             if user.is_active:
+                if user.role == 'staff':
+                    if not user.staff_profile or user.staff_profile.status != 'Approved':
+                        return None
                 return user
             return None
             
     ## Fallback to session authentication (if accessed via browser)
     from flask_login import current_user
     if current_user.is_authenticated and current_user.is_active:
+        if current_user.role == 'staff':
+            if not current_user.staff_profile or current_user.staff_profile.status != 'Approved':
+                return None
         return current_user
         
     return None
