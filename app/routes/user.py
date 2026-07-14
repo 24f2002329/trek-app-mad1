@@ -90,15 +90,9 @@ def list_treks():
     query = Trek.query.filter(Trek.status == 'Open')
     
     q = request.args.get('q')
-    difficulty = request.args.get('difficulty')
-    location = request.args.get('location')
     
     if q:
-        query = query.filter((Trek.name.ilike(f'%{q}%')) | (Trek.location.ilike(f'%{q}%')))
-    if difficulty:
-        query = query.filter(Trek.difficulty == difficulty)
-    if location:
-        query = query.filter(Trek.location.ilike(f'%{location}%'))
+        query = query.filter((Trek.name.ilike(f'%{q}%')) | (Trek.location.ilike(f'%{q}%')) | (Trek.difficulty.ilike(f'%{q}%')))
         
     treks = query.all()
     return render_template('user/treks.html', treks=treks)

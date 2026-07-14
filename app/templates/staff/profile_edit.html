@@ -58,8 +58,10 @@
                     <textarea class="form-control bg-dark text-white border-secondary-subtle" id="bio" name="bio" rows="3" placeholder="Tell trekkers about your alpine experience or specialties.">{{ profile.bio or '' }}</textarea>
                 </div>
 
-                <button type="submit" class="btn btn-primary px-4 fw-bold">Save Changes</button>
-                <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline-secondary px-4 ms-2">Cancel</a>
+                <div class="d-grid gap-2 d-sm-flex justify-content-sm-start">
+                    <button type="submit" class="btn btn-primary px-2 fw-bold">Save Changes</button>
+                    <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline-secondary px-2">Cancel</a>
+                </div>
             </form>
         </div>
     </div>

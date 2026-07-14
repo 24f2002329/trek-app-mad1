@@ -27,15 +27,16 @@
                             <tr>
                                 <th>Booking ID</th>
                                 <th>Name</th>
-                                <th>Email</th>
-                                <th>Assigned Trek</th>
-                                <th>Booking Date</th>
-                                <th>Booking Status</th>
+                                <th class="d-none d-md-table-cell">Email</th>
+                                <th class="d-none d-md-table-cell">Assigned Trek</th>
+                                <th class="d-none d-md-table-cell">Booking Date</th>
+                                <th class="d-none d-md-table-cell">Booking Status</th>
                                 <th class="text-end">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for booking in bookings %}
+                            {% if loop.index <= 10 %}
                             <tr>
                                 <td>
                                     <code>#BKN-{{ booking.id }}</code>
@@ -43,14 +44,14 @@
                                 <td>
                                     <div class="fw-bold">{{ booking.user.name }}</div>
                                 </td>
-                                <td>{{ booking.user.email }}</td>
-                                <td>
+                                <td class="d-none d-md-table-cell">{{ booking.user.email }}</td>
+                                <td class="d-none d-md-table-cell">
                                     <a href="{{ url_for('staff.trek_detail', trek_id=booking.trek.id) }}" class="text-info text-decoration-none fw-semibold">
                                         <i class="bi bi-compass me-1"></i> {{ booking.trek.name }}
                                     </a>
                                 </td>
-                                <td class="small">{{ booking.booking_date.strftime('%b %d, %Y %H:%M') }}</td>
-                                <td>
+                                <td class="small d-none d-md-table-cell">{{ booking.booking_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                                <td class="d-none d-md-table-cell">
                                     {% if booking.status == 'Booked' %}
                                         <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5">Confirmed</span>
                                     {% elif booking.status == 'Cancelled' %}
@@ -62,19 +63,22 @@
                                     {% endif %}
                                 </td>
                                 <td class="text-end">
-                                    <div class="d-inline-flex gap-1">
+                                    <div class="d-inline-flex gap-1 align-items-center">
+                                        <button class="btn btn-sm btn-info text-dark" data-bs-toggle="modal" data-bs-target="#bookingModal{{ booking.id }}">
+                                            <i class="bi bi-eye"></i> <span class="d-none d-lg-inline">View</span>
+                                        </button>
                                         {% if booking.status == 'Booked' %}
                                         <form action="{{ url_for('staff.update_booking_status', booking_id=booking.id) }}" method="POST" class="d-inline">
                                             <input type="hidden" name="status" value="Cancelled">
                                             <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to cancel this booking?');">
-                                                <i class="bi bi-x-circle me-1"></i> Cancel
+                                                <i class="bi bi-x-circle"></i> <span class="d-none d-lg-inline">Cancel</span>
                                             </button>
                                         </form>
                                         {% elif booking.status == 'Cancelled' %}
                                         <form action="{{ url_for('staff.update_booking_status', booking_id=booking.id) }}" method="POST" class="d-inline">
                                             <input type="hidden" name="status" value="Booked">
                                             <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Are you sure you want to confirm this booking?');">
-                                                <i class="bi bi-check-circle me-1"></i> Confirm
+                                                <i class="bi bi-check-circle"></i> <span class="d-none d-lg-inline">Confirm</span>
                                             </button>
                                         </form>
                                         {% else %}
@@ -83,10 +87,20 @@
                                     </div>
                                 </td>
                             </tr>
+                            {% endif %}
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
+
+                {% if bookings | length > 10 %}
+                <div class="card-footer bg-transparent border-0 pt-3 text-center">
+                    <button class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#viewAllBookingsModal">
+                        <i class="bi bi-eye-fill me-1"></i> View All ({{ bookings | length }})
+                    </button>
+                </div>
+                {% endif %}
+
             {% else %}
                 <div class="text-center py-5">
                     <i class="bi bi-people fs-2 text-secondary mb-3 d-block"></i>
@@ -96,4 +110,120 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Container for Details -->
+{% if bookings %}
+    {% for booking in bookings %}
+    <!-- Detail Modal for Participant Booking {{ booking.id }} -->
+    <div class="modal fade" id="bookingModal{{ booking.id }}" tabindex="-1" aria-labelledby="bookingModalLabel{{ booking.id }}" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white border-secondary-subtle">
+                <div class="modal-header border-secondary-subtle">
+                    <h5 class="modal-title fw-bold" id="bookingModalLabel{{ booking.id }}">Hiker Booking Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-6 text-secondary fw-semibold">Booking ID:</div>
+                        <div class="col-6">#BKN-{{ booking.id }}</div>
+
+                        <div class="col-6 text-secondary fw-semibold">Hiker Name:</div>
+                        <div class="col-6 fw-bold">{{ booking.user.name }}</div>
+
+                        <div class="col-6 text-secondary fw-semibold">Email:</div>
+                        <div class="col-6">{{ booking.user.email }}</div>
+
+                        <div class="col-6 text-secondary fw-semibold">Contact:</div>
+                        <div class="col-6">{{ booking.user.contact or 'Not provided' }}</div>
+
+                        <div class="col-6 text-secondary fw-semibold">Assigned Trek:</div>
+                        <div class="col-6 text-primary fw-semibold">{{ booking.trek.name }}</div>
+
+                        <div class="col-6 text-secondary fw-semibold">Booking Date:</div>
+                        <div class="col-6">{{ booking.booking_date.strftime('%d/%m/%Y %H:%M') }}</div>
+
+                        <div class="col-6 text-secondary fw-semibold">Status:</div>
+                        <div class="col-6">{{ booking.status }}</div>
+
+                        <div class="col-6 text-secondary fw-semibold">Blood Group:</div>
+                        <div class="col-6">{{ booking.user.blood_group or 'Not specified' }}</div>
+
+                        <div class="col-6 text-secondary fw-semibold">Emergency Contact:</div>
+                        <div class="col-6">
+                            {% if booking.user.emergency_contact_name %}
+                                {{ booking.user.emergency_contact_name }} ({{ booking.user.emergency_contact_phone }})
+                            {% else %}
+                                Not provided
+                            {% endif %}
+                        </div>
+
+                        {% if booking.user.medical_conditions %}
+                        <div class="col-12 border-top border-secondary-subtle pt-2">
+                            <div class="text-secondary fw-semibold mb-1">Medical Conditions:</div>
+                            <div class="small text-white-50" style="white-space: pre-line;">{{ booking.user.medical_conditions }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary-subtle">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if bookings | length > 10 %}
+    <!-- View All Modal -->
+    <div class="modal fade" id="viewAllBookingsModal" tabindex="-1" aria-labelledby="viewAllBookingsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-white border-secondary-subtle">
+                <div class="modal-header border-secondary-subtle">
+                    <h5 class="modal-title fw-bold" id="viewAllBookingsModalLabel">All Hiker Participants</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Name</th>
+                                    <th class="d-none d-md-table-cell">Email</th>
+                                    <th class="d-none d-md-table-cell">Assigned Trek</th>
+                                    <th class="d-none d-md-table-cell">Booking Date</th>
+                                    <th class="d-none d-md-table-cell">Booking Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in bookings %}
+                                <tr>
+                                    <td><code>#BKN-{{ booking.id }}</code></td>
+                                    <td>
+                                        <div class="fw-bold">{{ booking.user.name }}</div>
+                                    </td>
+                                    <td class="d-none d-md-table-cell">{{ booking.user.email }}</td>
+                                    <td class="d-none d-md-table-cell">{{ booking.trek.name }}</td>
+                                    <td class="small d-none d-md-table-cell">{{ booking.booking_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                                    <td class="d-none d-md-table-cell">{{ booking.status }}</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-info text-dark" data-bs-toggle="modal" data-bs-target="#bookingModal{{ booking.id }}">
+                                            <i class="bi bi-eye"></i> View
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary-subtle">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endif %}
 {% endblock %}

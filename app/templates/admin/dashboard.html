@@ -23,34 +23,54 @@
 <!-- Stats Grid -->
 <div class="row g-4 mb-4">
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card glass-card border-0 shadow-sm p-3">
-            <div class="card-body">
-                <h5 class="card-title text-secondary">Total Treks</h5>
-                <div class="display-6 fw-bold text-primary">{{ total_treks }}</div>
+        <div class="card glass-card border-0 shadow-sm p-3 h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title text-secondary mb-1">Total Treks</h5>
+                    <div class="display-6 fw-bold text-primary">{{ total_treks }}</div>
+                </div>
+                <div class="fs-1 text-primary opacity-75">
+                    <i class="bi bi-compass"></i>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card glass-card border-0 shadow-sm p-3">
-            <div class="card-body">
-                <h5 class="card-title text-secondary">Total Trekkers</h5>
-                <div class="display-6 fw-bold text-success">{{ total_trekkers }}</div>
+        <div class="card glass-card border-0 shadow-sm p-3 h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title text-secondary mb-1">Total Trekkers</h5>
+                    <div class="display-6 fw-bold text-success">{{ total_trekkers }}</div>
+                </div>
+                <div class="fs-1 text-success opacity-75">
+                    <i class="bi bi-people"></i>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card glass-card border-0 shadow-sm p-3">
-            <div class="card-body">
-                <h5 class="card-title text-secondary">Total Staff</h5>
-                <div class="display-6 fw-bold text-info">{{ total_staff }}</div>
+        <div class="card glass-card border-0 shadow-sm p-3 h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title text-secondary mb-1">Total Staff</h5>
+                    <div class="display-6 fw-bold text-info">{{ total_staff }}</div>
+                </div>
+                <div class="fs-1 text-info opacity-75">
+                    <i class="bi bi-person-badge"></i>
+                </div>
             </div>
         </div>
     </div>
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card glass-card border-0 shadow-sm p-3">
-            <div class="card-body">
-                <h5 class="card-title text-secondary">Bookings Done</h5>
-                <div class="display-6 fw-bold text-warning">{{ total_bookings }}</div>
+        <div class="card glass-card border-0 shadow-sm p-3 h-100">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title text-secondary mb-1">Bookings Done</h5>
+                    <div class="display-6 fw-bold text-warning">{{ total_bookings }}</div>
+                </div>
+                <div class="fs-1 text-warning opacity-75">
+                    <i class="bi bi-journal-check"></i>
+                </div>
             </div>
         </div>
     </div>
@@ -115,13 +135,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const diffLabels = Object.keys(diffData).length ? Object.keys(diffData) : ['No Data'];
     const diffValues = Object.keys(diffData).length ? Object.values(diffData) : [0];
     
+    const difficultyColors = {
+        'Easy': '#10b981',    
+        'Medium': '#f59e0b',  
+        'Hard': '#ef4444'     
+    };
+    const diffColors = diffLabels.map(label => difficultyColors[label] || '#9ca3af');
+    
     new Chart(document.getElementById('difficultyChart'), {
         type: 'doughnut',
         data: {
             labels: diffLabels,
             datasets: [{
                 data: diffValues,
-                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'],
+                backgroundColor: diffColors,
                 borderWidth: 0
             }]
         },
@@ -142,6 +169,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const bookLabels = Object.keys(bookData).length ? Object.keys(bookData) : ['No Data'];
     const bookValues = Object.keys(bookData).length ? Object.values(bookData) : [0];
     
+    const bookingColors = {
+        'Booked': '#10b981',     
+        'Completed': '#3b82f6',  
+        'Cancelled': '#ef4444'   
+    };
+    const bookColors = bookLabels.map(label => bookingColors[label] || '#9ca3af');
+    
     new Chart(document.getElementById('bookingChart'), {
         type: 'bar',
         data: {
@@ -149,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
             datasets: [{
                 label: 'Bookings Count',
                 data: bookValues,
-                backgroundColor: ['#10b981', '#ef4444', '#f59e0b'],
+                backgroundColor: bookColors,
                 borderWidth: 0,
                 borderRadius: 6,
                 maxBarThickness: 45
@@ -173,13 +207,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const roleLabels = Object.keys(roleData).length ? Object.keys(roleData) : ['No Data'];
     const roleValues = Object.keys(roleData).length ? Object.values(roleData) : [0];
     
+    const roleColors = {
+        'admin': '#06b6d4',    
+        'staff': '#6366f1',    
+        'trekker': '#ec4899'   
+    };
+    const roleColorsArr = roleLabels.map(label => roleColors[label] || '#9ca3af');
+    
     new Chart(document.getElementById('roleChart'), {
         type: 'pie',
         data: {
             labels: roleLabels,
             datasets: [{
                 data: roleValues,
-                backgroundColor: ['#06b6d4', '#6366f1', '#ec4899'],
+                backgroundColor: roleColorsArr,
                 borderWidth: 0
             }]
         },

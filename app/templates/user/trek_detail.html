@@ -37,13 +37,13 @@
 
                         <div class="col-sm-4 text-secondary fw-semibold">Dates:</div>
                         <div class="col-sm-8 text-white">
-                            {{ trek.start_date.strftime('%B %d, %Y') }} to {{ trek.end_date.strftime('%B %d, %Y') }}
+                            {{ trek.start_date.strftime('%d/%m/%Y') }} to {{ trek.end_date.strftime('%d/%m/%Y') }}
                         </div>
 
                         <div class="col-sm-4 text-secondary fw-semibold">Booking Deadline:</div>
                         <div class="col-sm-8 text-white">
                             {% if trek.booking_deadline %}
-                                {{ trek.booking_deadline.strftime('%B %d, %Y %I:%M %p') }} IST
+                                {{ trek.booking_deadline.strftime('%d/%m/%Y %I:%M %p') }} IST
                             {% else %}
                                 <span class="text-secondary">No deadline</span>
                             {% endif %}
@@ -97,7 +97,7 @@
                         {% elif trek.booking_deadline and now > trek.booking_deadline %}
                             <div class="alert alert-danger border-danger-subtle glass-card mb-4" role="alert">
                                 <i class="bi bi-calendar-x-fill me-2"></i>
-                                Booking deadline of <strong>{{ trek.booking_deadline.strftime('%B %d, %Y %I:%M %p') }} IST</strong> has passed.
+                                Booking deadline of <strong>{{ trek.booking_deadline.strftime('%d/%m/%Y %I:%M %p') }} IST</strong> has passed.
                             </div>
                         {% elif booking and booking.status == 'Booked' %}
                             <div class="alert alert-success border-success-subtle glass-card mb-4" role="alert">

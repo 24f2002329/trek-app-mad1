@@ -79,10 +79,10 @@ def create_trek():
             return redirect(url_for('admin.create_trek'))
             
         try:
-            start_date = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
-            end_date = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
+            start_date = datetime.strptime(request.form.get('start_date'), '%d/%m/%Y').date()
+            end_date = datetime.strptime(request.form.get('end_date'), '%d/%m/%Y').date()
         except (ValueError, TypeError):
-            flash("Invalid date format. Use YYYY-MM-DD.", "danger")
+            flash("Invalid date format. Use DD/MM/YYYY.", "danger")
             return redirect(url_for('admin.create_trek'))
             
         if end_date < start_date:
@@ -97,12 +97,12 @@ def create_trek():
         booking_deadline = None
         if booking_deadline_str and booking_deadline_str.strip():
             try:
-                booking_deadline = datetime.strptime(booking_deadline_str, '%Y-%m-%dT%H:%M')
+                booking_deadline = datetime.strptime(booking_deadline_str, '%d/%m/%Y %H:%M')
                 if booking_deadline.date() > start_date:
                     flash("Booking deadline must be on or before the Trek Start Date.", "danger")
                     return redirect(url_for('admin.create_trek'))
             except ValueError:
-                flash("Invalid format for Last Booking Date and Time.", "danger")
+                flash("Invalid format for Last Booking Date and Time. Use DD/MM/YYYY HH:MM.", "danger")
                 return redirect(url_for('admin.create_trek'))
         notes = request.form.get('notes')
 
@@ -156,10 +156,10 @@ def edit_trek(trek_id):
             return redirect(url_for('admin.edit_trek', trek_id=trek_id))
 
         try:
-            start_date = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
-            end_date = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
+            start_date = datetime.strptime(request.form.get('start_date'), '%d/%m/%Y').date()
+            end_date = datetime.strptime(request.form.get('end_date'), '%d/%m/%Y').date()
         except (ValueError, TypeError):
-            flash("Invalid date format. Use YYYY-MM-DD.", "danger")
+            flash("Invalid date format. Use DD/MM/YYYY.", "danger")
             return redirect(url_for('admin.edit_trek', trek_id=trek_id))
 
         if end_date < start_date:
@@ -182,13 +182,13 @@ def edit_trek(trek_id):
         booking_deadline_str = request.form.get('booking_deadline')
         if booking_deadline_str and booking_deadline_str.strip():
             try:
-                booking_deadline = datetime.strptime(booking_deadline_str, '%Y-%m-%dT%H:%M')
+                booking_deadline = datetime.strptime(booking_deadline_str, '%d/%m/%Y %H:%M')
                 if booking_deadline.date() > start_date:
                     flash("Booking deadline must be on or before the Trek Start Date.", "danger")
                     return redirect(url_for('admin.edit_trek', trek_id=trek_id))
                 trek.booking_deadline = booking_deadline
             except ValueError:
-                flash("Invalid format for Last Booking Date and Time.", "danger")
+                flash("Invalid format for Last Booking Date and Time. Use DD/MM/YYYY HH:MM.", "danger")
                 return redirect(url_for('admin.edit_trek', trek_id=trek_id))
         else:
             trek.booking_deadline = None

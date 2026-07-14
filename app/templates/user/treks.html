@@ -12,34 +12,20 @@
         </div>
     </div>
 
-    <!-- Filters Panel -->
-    <div class="card glass-card border-0 shadow-sm p-4 mb-4" style="border-radius: 1rem;">
-        <form method="GET" action="{{ url_for('user.list_treks') }}">
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <label for="q" class="form-label small text-secondary fw-semibold">Search Name or Region</label>
-                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="q" name="q" placeholder="e.g. Everest, Nepal" value="{{ request.args.get('q', '') }}">
+    <!-- Search Bar -->
+    <div class="card glass-card border-0 shadow-sm p-3 mb-4">
+        <form method="GET" action="{{ url_for('user.list_treks') }}" class="row g-3">
+            <div class="col-md-8 col-sm-12">
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary-subtle text-secondary"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" name="q" placeholder="Search treks by Name or Location..." value="{{ request.args.get('q', '') }}">
                 </div>
-                
-                <div class="col-md-3">
-                    <label for="location" class="form-label small text-secondary fw-semibold">Location</label>
-                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="location" name="location" placeholder="e.g. Himachal" value="{{ request.args.get('location', '') }}">
-                </div>
-
-                <div class="col-md-3">
-                    <label for="difficulty" class="form-label small text-secondary fw-semibold">Difficulty Level</label>
-                    <select class="form-select bg-dark text-white border-secondary-subtle" id="difficulty" name="difficulty">
-                        <option value="">All Difficulties</option>
-                        <option value="Easy" {% if request.args.get('difficulty') == 'Easy' %}selected{% endif %}>Easy</option>
-                        <option value="Medium" {% if request.args.get('difficulty') == 'Medium' %}selected{% endif %}>Medium</option>
-                        <option value="Hard" {% if request.args.get('difficulty') == 'Hard' %}selected{% endif %}>Hard</option>
-                    </select>
-                </div>
-
-                <div class="col-md-2 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-funnel me-1"></i> Filter</button>
-                    <a href="{{ url_for('user.list_treks') }}" class="btn btn-outline-secondary ms-2 fw-bold"><i class="bi bi-x-lg"></i></a>
-                </div>
+            </div>
+            <div class="col-md-4 col-sm-12 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1">Search</button>
+                {% if request.args.get('q') %}
+                <a href="{{ url_for('user.list_treks') }}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i> Clear</a>
+                {% endif %}
             </div>
         </form>
     </div>
@@ -66,11 +52,11 @@
                             </div>
 
                             <h4 class="card-title fw-bold text-white mb-2">{{ trek.name }}</h4>
-                            <p class="text-secondary small mb-1"><i class="bi bi-calendar-event me-1"></i> {{ trek.start_date.strftime('%b %d, %Y') }} ({{ trek.duration }} Days)</p>
+                            <p class="text-secondary small mb-1"><i class="bi bi-calendar-event me-1"></i> {{ trek.start_date.strftime('%d/%m/%Y') }} ({{ trek.duration }} Days)</p>
                             <p class="text-secondary small mb-3">
                                 <i class="bi bi-alarm me-1 text-warning"></i> Last Date: 
                                 {% if trek.booking_deadline %}
-                                    <span class="text-warning fw-semibold">{{ trek.booking_deadline.strftime('%b %d, %Y %I:%M %p') }} IST</span>
+                                    <span class="text-warning fw-semibold">{{ trek.booking_deadline.strftime('%d/%m/%Y %I:%M %p') }} IST</span>
                                 {% else %}
                                     <span class="text-secondary">No deadline</span>
                                 {% endif %}

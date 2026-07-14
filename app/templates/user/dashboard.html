@@ -3,17 +3,13 @@
 {% block title %}Trekker Dashboard - TrekSphere{% endblock %}
 
 {% block content %}
-<div class="container-fluid py-4">
+<div class="container-fluid py-lg-4">
     <!-- Header -->
-    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-2 pt-lg-3 pb-2 mb-4 border-bottom border-secondary-subtle">
         <div>
             <h1 class="h2 fw-bold">Trekker Dashboard</h1>
             <p class="text-secondary">Welcome back, {{ current_user.name }}</p>
-        </div>
-        <div class="btn-toolbar mb-2 mb-md-0">
-            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm">
-                <i class="bi bi-box-arrow-right me-1"></i> Log Out
-            </a>
         </div>
     </div>
 
@@ -30,7 +26,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="col-md-4">
             <div class="card glass-card border-0 shadow-sm p-3" style="border-radius: 1rem;">
                 <div class="card-body">
@@ -58,6 +54,32 @@
 
     <!-- Dashboard Content Grid -->
     <div class="row g-4">
+        <!-- Charts Row -->
+        <div class="row g-4 mt-4 mb-2">
+            <div class="col-12 col-lg-6">
+                <div class="card glass-card border-0 shadow-sm p-4">
+                    <div class="card-body p-0">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-info me-2"></i>My Bookings by Status
+                        </h5>
+                        <div style="position: relative; height:300px;">
+                            <canvas id="userBookingsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="card glass-card border-0 shadow-sm p-4">
+                    <div class="card-body p-0">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-compass text-success me-2"></i>Trek Difficulty Experience
+                        </h5>
+                        <div style="position: relative; height:300px;">
+                            <canvas id="userDifficultyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Profile Column -->
         <div class="col-lg-5 col-md-6">
             <div class="card glass-card border-0 shadow-sm p-4 h-100" style="border-radius: 1rem;">
@@ -66,10 +88,11 @@
                         <i class="bi bi-person-circle fs-1 text-primary me-3"></i>
                         <div>
                             <h4 class="fw-bold mb-1">{{ current_user.name }}</h4>
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Hiker / Trekker</span>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Hiker /
+                                Trekker</span>
                         </div>
                     </div>
-                    
+
                     <hr class="border-secondary-subtle">
 
                     <div class="row g-3 py-2 small">
@@ -85,82 +108,68 @@
                         <div class="col-sm-5 text-secondary fw-semibold">Emergency Contact:</div>
                         <div class="col-sm-7 text-white">
                             {% if current_user.emergency_contact_name %}
-                                {{ current_user.emergency_contact_name }} 
-                                {% if current_user.emergency_contact_phone %}
-                                    ({{ current_user.emergency_contact_phone }})
-                                {% endif %}
+                            {{ current_user.emergency_contact_name }}
+                            {% if current_user.emergency_contact_phone %}
+                            ({{ current_user.emergency_contact_phone }})
+                            {% endif %}
                             {% else %}
-                                Not provided
+                            Not provided
                             {% endif %}
                         </div>
-
+                        
                         <div class="col-sm-5 text-secondary fw-semibold">Medical Conditions:</div>
-                        <div class="col-sm-7 text-white text-break">{{ current_user.medical_conditions or 'None' }}</div>
+                        <div class="col-sm-7 text-white text-break">{{ current_user.medical_conditions or 'None' }}
+                        </div>
 
                         <div class="col-sm-5 text-secondary fw-semibold">Member Since:</div>
                         <div class="col-sm-7 text-white">2026</div>
                     </div>
 
                     <div class="mt-4 pt-3 border-top border-secondary-subtle">
-                        <a href="{{ url_for('user.edit_profile') }}" class="btn btn-outline-primary btn-sm w-100 fw-semibold">
-                            <i class="bi bi-pencil-square me-1"></i> Edit Profile
-                        </a>
-                    </div>
+                        <a href="{{ url_for('user.edit_profile') }}"
+                        class="btn btn-outline-primary btn-sm w-100 fw-semibold">
+                        <i class="bi bi-pencil-square me-1"></i> Edit Profile
+                    </a>
                 </div>
             </div>
         </div>
+    </div>
+    
 
         <!-- Quick Actions & Guidelines -->
         <div class="col-lg-7 col-md-6">
             <div class="card glass-card border-0 shadow-sm p-4 h-100" style="border-radius: 1rem;">
                 <div class="card-body p-0">
                     <h4 class="fw-bold mb-3"><i class="bi bi-compass me-2 text-warning"></i>Plan Your Adventure</h4>
-                    <p class="text-secondary small mb-4">Browse open treks, search and filter options based on difficulty and location, and lock in your bookings.</p>
-                    
+                    <p class="text-secondary small mb-4">Browse open treks, search and filter options based on
+                        difficulty and location, and lock in your bookings.</p>
+
                     <div class="d-grid gap-3">
-                        <a href="{{ url_for('user.list_treks') }}" class="btn btn-outline-info text-start p-3 border-secondary-subtle" style="border-radius: 0.5rem;">
+                        <a href="{{ url_for('user.list_treks') }}"
+                            class="btn btn-outline-info text-start p-3 border-secondary-subtle"
+                            style="border-radius: 0.5rem;">
                             <div class="d-flex align-items-center">
                                 <i class="bi bi-search fs-3 me-3 text-info"></i>
                                 <div>
                                     <div class="fw-bold text-white">Explore Available Treks</div>
-                                    <div class="text-secondary small">Filter and find packages by region or trekking difficulty.</div>
+                                    <div class="text-secondary small">Filter and find packages by region or trekking
+                                        difficulty.</div>
                                 </div>
                             </div>
                         </a>
 
-                        <a href="{{ url_for('user.bookings') }}" class="btn btn-outline-primary text-start p-3 border-secondary-subtle" style="border-radius: 0.5rem;">
+                        <a href="{{ url_for('user.bookings') }}"
+                            class="btn btn-outline-primary text-start p-3 border-secondary-subtle"
+                            style="border-radius: 0.5rem;">
                             <div class="d-flex align-items-center">
                                 <i class="bi bi-journal-check fs-3 me-3 text-primary"></i>
                                 <div>
                                     <div class="fw-bold text-white">My Booked Treks</div>
-                                    <div class="text-secondary small">Track booking statuses, view past history, or cancel a registration.</div>
+                                    <div class="text-secondary small">Track booking statuses, view past history, or
+                                        cancel a registration.</div>
                                 </div>
                             </div>
                         </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Charts Row -->
-    <div class="row g-4 mt-4 mb-2">
-        <div class="col-12 col-lg-6">
-            <div class="card glass-card border-0 shadow-sm p-4">
-                <div class="card-body p-0">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-info me-2"></i>My Bookings by Status</h5>
-                    <div style="position: relative; height:300px;">
-                        <canvas id="userBookingsChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-lg-6">
-            <div class="card glass-card border-0 shadow-sm p-4">
-                <div class="card-body p-0">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-compass text-success me-2"></i>Trek Difficulty Experience</h5>
-                    <div style="position: relative; height:300px;">
-                        <canvas id="userDifficultyChart"></canvas>
                     </div>
                 </div>
             </div>
@@ -172,65 +181,79 @@
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    // 1. User Bookings by Status Chart
-    const statusData = {{ booking_status_stats|tojson }};
-    const statusLabels = Object.keys(statusData).length ? Object.keys(statusData) : ['No Data'];
-    const statusValues = Object.keys(statusData).length ? Object.values(statusData) : [0];
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1. User Bookings by Status Chart
+        const statusData = {{ booking_status_stats| tojson }};
+        const statusLabels = Object.keys(statusData).length ? Object.keys(statusData) : ['No Data'];
+        const statusValues = Object.keys(statusData).length ? Object.values(statusData) : [0];
 
-    new Chart(document.getElementById('userBookingsChart'), {
-        type: 'doughnut',
-        data: {
-            labels: statusLabels,
-            datasets: [{
-                data: statusValues,
-                backgroundColor: ['#10b981', '#ef4444', '#f59e0b'],
-                borderWidth: 0
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: { color: '#e5e7eb' }
+        const bookingColors = {
+            'Booked': '#10b981',     
+            'Completed': '#3b82f6',  
+            'Cancelled': '#ef4444'   
+        };
+        const statusColors = statusLabels.map(label => bookingColors[label] || '#9ca3af');
+
+        new Chart(document.getElementById('userBookingsChart'), {
+            type: 'doughnut',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusValues,
+                    backgroundColor: statusColors,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#e5e7eb' }
+                    }
                 }
             }
-        }
-    });
+        });
 
-    // 2. User Trek Difficulty Experience Chart
-    const diffData = {{ difficulty_stats|tojson }};
-    const diffLabels = Object.keys(diffData).length ? Object.keys(diffData) : ['No Data'];
-    const diffValues = Object.keys(diffData).length ? Object.values(diffData) : [0];
+        // 2. User Trek Difficulty Experience Chart
+        const diffData = {{ difficulty_stats| tojson }};
+        const diffLabels = Object.keys(diffData).length ? Object.keys(diffData) : ['No Data'];
+        const diffValues = Object.keys(diffData).length ? Object.values(diffData) : [0];
 
-    new Chart(document.getElementById('userDifficultyChart'), {
-        type: 'bar',
-        data: {
-            labels: diffLabels,
-            datasets: [{
-                label: 'Treks Booked',
-                data: diffValues,
-                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'],
-                borderWidth: 0,
-                borderRadius: 6,
-                maxBarThickness: 35
-            }]
-        },
-        options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false }
+        const difficultyColors = {
+            'Easy': '#10b981',    
+            'Medium': '#f59e0b',  
+            'Hard': '#ef4444'     
+        };
+        const diffColors = diffLabels.map(label => difficultyColors[label] || '#9ca3af');
+
+        new Chart(document.getElementById('userDifficultyChart'), {
+            type: 'bar',
+            data: {
+                labels: diffLabels,
+                datasets: [{
+                    label: 'Treks Booked',
+                    data: diffValues,
+                    backgroundColor: diffColors,
+                    borderWidth: 0,
+                    borderRadius: 6,
+                    maxBarThickness: 35
+                }]
             },
-            scales: {
-                x: { ticks: { color: '#e5e7eb', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.1)' } },
-                y: { ticks: { color: '#e5e7eb' }, grid: { display: false } }
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { ticks: { color: '#e5e7eb', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                    y: { ticks: { color: '#e5e7eb' }, grid: { display: false } }
+                }
             }
-        }
+        });
     });
-});
 </script>
 {% endblock %}

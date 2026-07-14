@@ -51,12 +51,12 @@
 
                 <div class="col-md-6">
                     <label for="start_date" class="form-label fw-semibold">Start Date</label>
-                    <input type="date" class="form-control bg-dark text-white border-secondary-subtle" id="start_date" name="start_date" required value="{{ trek.start_date.strftime('%Y-%m-%d') if trek else '' }}">
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="start_date" name="start_date" placeholder="DD/MM/YYYY" required value="{{ trek.start_date.strftime('%d/%m/%Y') if trek else '' }}">
                 </div>
 
                 <div class="col-md-6">
                     <label for="end_date" class="form-label fw-semibold">End Date</label>
-                    <input type="date" class="form-control bg-dark text-white border-secondary-subtle" id="end_date" name="end_date" required value="{{ trek.end_date.strftime('%Y-%m-%d') if trek else '' }}">
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="end_date" name="end_date" placeholder="DD/MM/YYYY" required value="{{ trek.end_date.strftime('%d/%m/%Y') if trek else '' }}">
                 </div>
 
                 <div class="col-md-6">
@@ -83,7 +83,7 @@
 
                 <div class="col-md-6">
                     <label for="booking_deadline" class="form-label fw-semibold">Last Booking Date & Time</label>
-                    <input type="datetime-local" class="form-control bg-dark text-white border-secondary-subtle" id="booking_deadline" name="booking_deadline" value="{{ trek.booking_deadline.strftime('%Y-%m-%dT%H:%M') if trek and trek.booking_deadline else '' }}">
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="booking_deadline" name="booking_deadline" placeholder="DD/MM/YYYY HH:MM" value="{{ trek.booking_deadline.strftime('%d/%m/%Y %H:%M') if trek and trek.booking_deadline else '' }}">
                     <div class="form-text text-secondary">No bookings will be allowed after this deadline (IST).</div>
                 </div>
 
@@ -95,7 +95,7 @@
 
             <div class="mt-4">
                 <button type="submit" class="btn btn-primary px-4 fw-bold">Save Trek Package</button>
-                <a href="{{ url_for('admin.treks') }}" class="btn btn-outline-secondary px-4 ms-2">Cancel</a>
+                <a href="{{ url_for('admin.treks') }}" class="btn btn-outline-secondary px-4 ms-2 mt-2">Cancel</a>
             </div>
         </form>
     </div>
@@ -110,9 +110,54 @@ document.addEventListener('DOMContentLoaded', () => {
     const endDateInput = document.getElementById('end_date');
     const bookingDeadlineInput = document.getElementById('booking_deadline');
 
+    function parseDateDMY(str) {
+        if (!str) return null;
+        const parts = str.trim().split('/');
+        if (parts.length !== 3) return null;
+        const day = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10) - 1;
+        const year = parseInt(parts[2], 10);
+        return new Date(year, month, day);
+    }
+
+    function parseDateTimeDMY(str) {
+        if (!str) return null;
+        const parts = str.trim().split(' ');
+        if (parts.length < 1) return null;
+        const dateParts = parts[0].split('/');
+        if (dateParts.length !== 3) return null;
+        const day = parseInt(dateParts[0], 10);
+        const month = parseInt(dateParts[1], 10) - 1;
+        const year = parseInt(dateParts[2], 10);
+        
+        let hours = 0, minutes = 0;
+        if (parts.length > 1) {
+            const timeParts = parts[1].split(':');
+            if (timeParts.length >= 2) {
+                hours = parseInt(timeParts[0], 10);
+                minutes = parseInt(timeParts[1], 10);
+            }
+        }
+        return new Date(year, month, day, hours, minutes);
+    }
+
+    const dmyRegex = /^\d{2}\/\d{2}\/\d{4}$/;
+    const dmyTimeRegex = /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/;
+
     form.addEventListener('submit', (e) => {
-        const startVal = new Date(startDateInput.value + 'T00:00:00');
-        const endVal = new Date(endDateInput.value + 'T00:00:00');
+        if (!dmyRegex.test(startDateInput.value.trim())) {
+            alert('Start Date must be in DD/MM/YYYY format.');
+            e.preventDefault();
+            return;
+        }
+        if (!dmyRegex.test(endDateInput.value.trim())) {
+            alert('End Date must be in DD/MM/YYYY format.');
+            e.preventDefault();
+            return;
+        }
+
+        const startVal = parseDateDMY(startDateInput.value);
+        const endVal = parseDateDMY(endDateInput.value);
 
         if (endVal < startVal) {
             alert('End Date must be on or after Start Date.');
@@ -120,9 +165,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (bookingDeadlineInput.value) {
-            const deadlineVal = new Date(bookingDeadlineInput.value);
-            const startValWithTime = new Date(startDateInput.value + 'T23:59:59');
+        if (bookingDeadlineInput.value.trim()) {
+            if (!dmyTimeRegex.test(bookingDeadlineInput.value.trim())) {
+                alert('Booking Deadline must be in DD/MM/YYYY HH:MM format.');
+                e.preventDefault();
+                return;
+            }
+            const deadlineVal = parseDateTimeDMY(bookingDeadlineInput.value);
+            const startValWithTime = new Date(startVal.getFullYear(), startVal.getMonth(), startVal.getDate(), 23, 59, 59);
             if (deadlineVal > startValWithTime) {
                 alert('Booking Deadline must be before or on the Start Date.');
                 e.preventDefault();

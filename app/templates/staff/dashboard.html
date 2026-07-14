@@ -5,16 +5,13 @@
 {% block content %}
 <div class="container-fluid py-4">
     <!-- Header -->
-    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
+    <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
         <div>
             <h1 class="h2 fw-bold">Staff Dashboard</h1>
             <p class="text-secondary">Overview of your activity and statistics</p>
         </div>
-        <div class="btn-toolbar mb-2 mb-md-0">
-            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm">
-                <i class="bi bi-box-arrow-right me-1"></i> Log Out
-            </a>
-        </div>
+
     </div>
 
     <!-- Quick Stats Row -->
@@ -22,7 +19,8 @@
         <div class="col-md-4">
             <div class="card glass-card border-0 shadow-sm p-3" style="border-radius: 1rem;">
                 <div class="card-body">
-                    <h5 class="card-title text-secondary small text-uppercase fw-semibold mb-2">Total Assigned Treks</h5>
+                    <h5 class="card-title text-secondary small text-uppercase fw-semibold mb-2">Total Assigned Treks
+                    </h5>
                     <div class="d-flex align-items-center justify-content-between">
                         <div class="display-6 fw-bold text-info">{{ total_treks }}</div>
                         <i class="bi bi-compass fs-2 text-info-emphasis"></i>
@@ -30,7 +28,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="col-md-4">
             <div class="card glass-card border-0 shadow-sm p-3" style="border-radius: 1rem;">
                 <div class="card-body">
@@ -57,6 +55,33 @@
     </div>
 
     <!-- Dashboard Content Grid -->
+
+    <!-- Charts Row -->
+    <div class="row g-4 mt-4 mb-2">
+        <div class="col-12 col-lg-6">
+            <div class="card glass-card border-0 shadow-sm p-4">
+                <div class="card-body p-0">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-people text-info me-2"></i>Participants per Assigned Trek
+                    </h5>
+                    <div style="position: relative; height:300px;">
+                        <canvas id="participantsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="card glass-card border-0 shadow-sm p-4">
+                <div class="card-body p-0">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-pie-chart text-success me-2"></i>Slot Utilization (Booked
+                        vs Available)</h5>
+                    <div style="position: relative; height:300px;">
+                        <canvas id="slotsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row g-4">
         <!-- Profile Column -->
         <div class="col-lg-5 col-md-6">
@@ -66,10 +91,11 @@
                         <i class="bi bi-person-circle fs-1 text-primary me-3"></i>
                         <div>
                             <h4 class="fw-bold mb-1">{{ current_user.name }}</h4>
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Trek Guide</span>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Trek
+                                Guide</span>
                         </div>
                     </div>
-                    
+
                     <hr class="border-secondary-subtle">
 
                     <div class="row g-3 py-2 small">
@@ -93,12 +119,14 @@
 
                         <div class="col-sm-5 text-secondary fw-semibold">Account Status:</div>
                         <div class="col-sm-7">
-                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5">Approved</span>
+                            <span
+                                class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5">Approved</span>
                         </div>
                     </div>
 
                     <div class="mt-4 pt-3 border-top border-secondary-subtle">
-                        <a href="{{ url_for('staff.edit_profile') }}" class="btn btn-outline-primary btn-sm w-100 fw-semibold">
+                        <a href="{{ url_for('staff.edit_profile') }}"
+                            class="btn btn-outline-primary btn-sm w-100 fw-semibold">
                             <i class="bi bi-pencil-square me-1"></i> Edit Profile
                         </a>
                     </div>
@@ -111,25 +139,32 @@
             <div class="card glass-card border-0 shadow-sm p-4 h-100" style="border-radius: 1rem;">
                 <div class="card-body p-0">
                     <h4 class="fw-bold mb-3"><i class="bi bi-shield-check me-2 text-warning"></i>Guide Workspace</h4>
-                    <p class="text-secondary small mb-4">Use the sidebar links or quick actions below to manage participant lists and update slots capacity.</p>
-                    
+                    <p class="text-secondary small mb-4">Use the sidebar links or quick actions below to manage
+                        participant lists and update slots capacity.</p>
+
                     <div class="d-grid gap-3">
-                        <a href="{{ url_for('staff.list_treks') }}" class="btn btn-outline-info text-start p-3 border-secondary-subtle" style="border-radius: 0.5rem;">
+                        <a href="{{ url_for('staff.list_treks') }}"
+                            class="btn btn-outline-info text-start p-3 border-secondary-subtle"
+                            style="border-radius: 0.5rem;">
                             <div class="d-flex align-items-center">
                                 <i class="bi bi-compass fs-3 me-3 text-info"></i>
                                 <div>
                                     <div class="fw-bold text-white">Go to My Assigned Treks</div>
-                                    <div class="text-secondary small">View trekkers, manage participant rosters, and toggle status.</div>
+                                    <div class="text-secondary small">View trekkers, manage participant rosters, and
+                                        toggle status.</div>
                                 </div>
                             </div>
                         </a>
 
-                        <a href="{{ url_for('staff.edit_profile') }}" class="btn btn-outline-primary text-start p-3 border-secondary-subtle" style="border-radius: 0.5rem;">
+                        <a href="{{ url_for('staff.edit_profile') }}"
+                            class="btn btn-outline-primary text-start p-3 border-secondary-subtle"
+                            style="border-radius: 0.5rem;">
                             <div class="d-flex align-items-center">
                                 <i class="bi bi-person-lines-fill fs-3 me-3 text-primary"></i>
                                 <div>
                                     <div class="fw-bold text-white">Modify Profile Details</div>
-                                    <div class="text-secondary small">Update name, experience, and contact telephone number.</div>
+                                    <div class="text-secondary small">Update name, experience, and contact telephone
+                                        number.</div>
                                 </div>
                             </div>
                         </a>
@@ -139,38 +174,17 @@
         </div>
     </div>
 
-    <!-- Charts Row -->
-    <div class="row g-4 mt-4 mb-2">
-        <div class="col-12 col-lg-6">
-            <div class="card glass-card border-0 shadow-sm p-4">
-                <div class="card-body p-0">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-people text-info me-2"></i>Participants per Assigned Trek</h5>
-                    <div style="position: relative; height:300px;">
-                        <canvas id="participantsChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-lg-6">
-            <div class="card glass-card border-0 shadow-sm p-4">
-                <div class="card-body p-0">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-pie-chart text-success me-2"></i>Slot Utilization (Booked vs Available)</h5>
-                    <div style="position: relative; height:300px;">
-                        <canvas id="slotsChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    const trekStats = {{ trek_stats|tojson }};
-    
+    document.addEventListener('DOMContentLoaded', () => {
+        const trekStats = {{ trek_stats| tojson
+    }};
+
     const labels = trekStats.map(t => t.name);
     const bookedSlots = trekStats.map(t => t.booked_slots);
     const availableSlots = trekStats.map(t => t.available_slots);

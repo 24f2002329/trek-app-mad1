@@ -43,39 +43,56 @@
                     <tr>
                         <th>Booking ID</th>
                         <th>Trekker Name</th>
-                        <th>Email</th>
-                        <th>Trek Package</th>
-                        <th>Booking Date</th>
-                        <th>Booking Status</th>
+                        <th class="d-none d-md-table-cell">Email</th>
+                        <th class="d-none d-md-table-cell">Trek Package</th>
+                        <th class="d-none d-md-table-cell">Booking Date</th>
+                        <th class="d-none d-md-table-cell">Booking Status</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for booking in bookings %}
+                    {% if loop.index <= 10 %}
                     <tr>
                         <td><code>#BKN-{{ booking.id }}</code></td>
                         <td>
                             <div class="fw-bold">{{ booking.user.name }}</div>
                         </td>
-                        <td>{{ booking.user.email }}</td>
-                        <td>
+                        <td class="d-none d-md-table-cell">{{ booking.user.email }}</td>
+                        <td class="d-none d-md-table-cell">
                             <div class="fw-bold text-primary">{{ booking.trek.name }}</div>
                             <div class="text-secondary small">{{ booking.trek.location }}</div>
                         </td>
-                        <td>{{ booking.booking_date.strftime('%b %d, %Y %H:%M') }}</td>
-                        <td>
+                        <td class="d-none d-md-table-cell">{{ booking.booking_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td class="d-none d-md-table-cell">
                             {% if booking.status == 'Booked' %}
                             <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1">Confirmed</span>
                             {% elif booking.status == 'Cancelled' %}
                             <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1">Cancelled</span>
                             {% else %}
-                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2.5 py-1">{{booking.status }}</span>
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2.5 py-1">{{ booking.status }}</span>
                             {% endif %}
                         </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-info text-dark" data-bs-toggle="modal" data-bs-target="#bookingModal{{ booking.id }}">
+                                <i class="bi bi-eye"></i> <span class="d-none d-lg-inline">View</span>
+                            </button>
+                        </td>
                     </tr>
+                    {% endif %}
                     {% endfor %}
                 </tbody>
             </table>
         </div>
+
+        {% if bookings | length > 10 %}
+        <div class="card-footer bg-transparent border-0 pt-3 text-center">
+            <button class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#viewAllBookingsModal">
+                <i class="bi bi-eye-fill me-1"></i> View All ({{ bookings | length }})
+            </button>
+        </div>
+        {% endif %}
+
         {% else %}
         <div class="text-center py-5 border-top border-secondary-subtle">
             <p class="text-secondary mb-0">No booking records found.</p>
@@ -83,4 +100,120 @@
         {% endif %}
     </div>
 </div>
+
+<!-- Modal Container for Details -->
+{% if bookings %}
+    {% for booking in bookings %}
+    <!-- Detail Modal for Booking {{ booking.id }} -->
+    <div class="modal fade" id="bookingModal{{ booking.id }}" tabindex="-1" aria-labelledby="bookingModalLabel{{ booking.id }}" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white border-secondary-subtle">
+                <div class="modal-header border-secondary-subtle">
+                    <h5 class="modal-title fw-bold" id="bookingModalLabel{{ booking.id }}">Booking Details: #BKN-{{ booking.id }}</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-6 text-secondary fw-semibold">Booking ID:</div>
+                        <div class="col-6">#BKN-{{ booking.id }}</div>
+                        
+                        <div class="col-6 text-secondary fw-semibold">Trekker Name:</div>
+                        <div class="col-6 fw-bold">{{ booking.user.name }}</div>
+                        
+                        <div class="col-6 text-secondary fw-semibold">Email:</div>
+                        <div class="col-6">{{ booking.user.email }}</div>
+                        
+                        <div class="col-6 text-secondary fw-semibold">Trek Package:</div>
+                        <div class="col-6 fw-bold text-primary">{{ booking.trek.name }}</div>
+                        
+                        <div class="col-6 text-secondary fw-semibold">Location:</div>
+                        <div class="col-6">{{ booking.trek.location }}</div>
+                        
+                        <div class="col-6 text-secondary fw-semibold">Booking Date:</div>
+                        <div class="col-6">{{ booking.booking_date.strftime('%d/%m/%Y %H:%M') }}</div>
+                        
+                        <div class="col-6 text-secondary fw-semibold">Status:</div>
+                        <div class="col-6">
+                            {% if booking.status == 'Booked' %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1">Confirmed</span>
+                            {% elif booking.status == 'Cancelled' %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1">Cancelled</span>
+                            {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2.5 py-1">{{ booking.status }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary-subtle">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if bookings | length > 10 %}
+    <!-- View All Modal -->
+    <div class="modal fade" id="viewAllBookingsModal" tabindex="-1" aria-labelledby="viewAllBookingsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-white border-secondary-subtle">
+                <div class="modal-header border-secondary-subtle">
+                    <h5 class="modal-title fw-bold" id="viewAllBookingsModalLabel">All Bookings History Logs</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Trekker Name</th>
+                                    <th class="d-none d-md-table-cell">Email</th>
+                                    <th class="d-none d-md-table-cell">Trek Package</th>
+                                    <th class="d-none d-md-table-cell">Booking Date</th>
+                                    <th class="d-none d-md-table-cell">Booking Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in bookings %}
+                                <tr>
+                                    <td><code>#BKN-{{ booking.id }}</code></td>
+                                    <td>
+                                        <div class="fw-bold">{{ booking.user.name }}</div>
+                                    </td>
+                                    <td class="d-none d-md-table-cell">{{ booking.user.email }}</td>
+                                    <td class="d-none d-md-table-cell">
+                                        <div class="fw-bold text-primary">{{ booking.trek.name }}</div>
+                                        <div class="text-secondary small">{{ booking.trek.location }}</div>
+                                    </td>
+                                    <td class="d-none d-md-table-cell">{{ booking.booking_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                                    <td class="d-none d-md-table-cell">
+                                        {% if booking.status == 'Booked' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1">Confirmed</span>
+                                        {% elif booking.status == 'Cancelled' %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1">Cancelled</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2.5 py-1">{{ booking.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-info text-dark" data-bs-toggle="modal" data-bs-target="#bookingModal{{ booking.id }}">
+                                            <i class="bi bi-eye"></i> View
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary-subtle">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endif %}
 {% endblock %}
