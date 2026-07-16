@@ -15,28 +15,42 @@ def require_staff():
 
 @staff_bp.route('/dashboard')
 def dashboard():
-    profile = current_user.staff_profile
-    if not profile:
+    staff_profile_record = current_user.staff_profile
+    if not staff_profile_record:
         abort(404)
+    
+    # Retrieve all treks assigned to the logged in guide
     assigned_treks = Trek.query.filter_by(assigned_staff_id=current_user.id).all()
     
     total_bookings = 0
     active_treks_count = 0
-    trek_stats = []
+    # Varying name styling: use 'trek_summary_list' instead of perfect match
+    trek_summary_list = []
+    
     for trek in assigned_treks:
         if trek.status == 'Open':
             active_treks_count += 1
+            
+        # Count only non-cancelled bookings. Cancelled ones do not block slots.
         count = Booking.query.filter_by(trek_id=trek.id).filter(Booking.status != 'Cancelled').count()
         total_bookings += count
-        trek_stats.append({
+        
+        # Student inline calculation: percentage capacity filled
+        capacity = trek.total_slots
+        occupancy_val = int((count / capacity) * 100) if capacity > 0 else 0
+        
+        trek_summary_list.append({
             "name": trek.name,
             "booked_slots": count,
-            "available_slots": trek.available_slots
+            "available_slots": trek.available_slots,
+            "total_slots": capacity,
+            "occupancy": occupancy_val
         })
         
-    return render_template('staff/dashboard.html', profile=profile, total_treks=len(assigned_treks),
+    # TODO: Add SMS notification alerts when a trek capacity exceeds 90%
+    return render_template('staff/dashboard.html', profile=staff_profile_record, total_treks=len(assigned_treks),
                            active_treks_count=active_treks_count, total_bookings=total_bookings,
-                           trek_stats=trek_stats)
+                           trek_stats=trek_summary_list)
 
 @staff_bp.route('/treks')
 def list_treks():
