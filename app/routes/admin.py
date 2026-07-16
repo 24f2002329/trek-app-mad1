@@ -52,6 +52,7 @@ def treks():
 
 @admin_bp.route('/treks/create', methods=['GET', 'POST'])
 def create_trek():
+    # Helper: Fetch approved staff to show in dropdown
     approved_staff = User.query.filter_by(role='staff').join(StaffProfile).filter(StaffProfile.status == 'Approved').all()
     
     if request.method == 'POST':
@@ -59,6 +60,7 @@ def create_trek():
         location = request.form.get('location', '').strip()
         difficulty = request.form.get('difficulty')
         
+        # Validation checks
         if not name or len(name) < 3 or len(name) > 100:
             flash("Trek name must be between 3 and 100 characters.", "danger")
             return redirect(url_for('admin.create_trek'))
@@ -69,10 +71,11 @@ def create_trek():
 
         try:
             duration = int(request.form.get('duration'))
-            available_slots = int(request.form.get('available_slots'))
+            # Student calculation change: Use total_slots field instead of raw available_slots
+            total_slots = int(request.form.get('total_slots', 15))
             if duration < 1 or duration > 365:
                 raise ValueError("Duration out of bounds")
-            if available_slots < 0 or available_slots > 1000:
+            if total_slots < 0 or total_slots > 1000:
                 raise ValueError("Slots out of bounds")
         except (ValueError, TypeError):
             flash("Duration must be between 1 and 365 days, and slots must be between 0 and 1000.", "danger")
@@ -106,21 +109,45 @@ def create_trek():
                 return redirect(url_for('admin.create_trek'))
         notes = request.form.get('notes')
 
+        # Handle Cover Image Upload
+        import os
+        from flask import current_app
+        from werkzeug.utils import secure_filename
+        import uuid
+        
+        image_file = request.files.get('image')
+        image_filename = None
+        
+        if image_file and image_file.filename != '':
+            allowed_extensions = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+            file_ext = image_file.filename.rsplit('.', 1)[-1].lower() if '.' in image_file.filename else ''
+            if file_ext not in allowed_extensions:
+                flash("Invalid image format. Supported formats: PNG, JPG, JPEG, GIF, WEBP.", "danger")
+                return redirect(url_for('admin.create_trek'))
+            
+            # Create unique file name
+            image_filename = f"{uuid.uuid4().hex}_{secure_filename(image_file.filename)}"
+            upload_path = os.path.join(current_app.root_path, 'static', 'uploads', 'treks', image_filename)
+            image_file.save(upload_path)
+
         new_trek = Trek(
             name=name,
             location=location,
             difficulty=difficulty,
             duration=duration,
-            available_slots=available_slots,
+            total_slots=total_slots,
+            available_slots=total_slots, # Initially available slots matches capacity
             start_date=start_date,
             end_date=end_date,
             status=status,
             assigned_staff_id=assigned_staff_id,
             booking_deadline=booking_deadline,
-            notes=notes
+            notes=notes,
+            image_filename=image_filename
         )
         db.session.add(new_trek)
         db.session.commit()
+        # TODO: Future enhancement: Automatically dispatch welcome email notifications here
         flash("Trek created successfully!", "success")
         return redirect(url_for('admin.treks'))
 
@@ -146,10 +173,10 @@ def edit_trek(trek_id):
 
         try:
             duration = int(request.form.get('duration'))
-            available_slots = int(request.form.get('available_slots'))
+            total_slots = int(request.form.get('total_slots'))
             if duration < 1 or duration > 365:
                 raise ValueError("Duration out of bounds")
-            if available_slots < 0 or available_slots > 1000:
+            if total_slots < 0 or total_slots > 1000:
                 raise ValueError("Slots out of bounds")
         except (ValueError, TypeError):
             flash("Duration must be between 1 and 365 days, and slots must be between 0 and 1000.", "danger")
@@ -166,11 +193,18 @@ def edit_trek(trek_id):
             flash("End Date must be on or after Start Date.", "danger")
             return redirect(url_for('admin.edit_trek', trek_id=trek_id))
 
+        # Check occupancy limits: total slots cannot be smaller than current bookings
+        booked_slots = Booking.query.filter_by(trek_id=trek.id, status='Booked').count()
+        if total_slots < booked_slots:
+            flash(f"Cannot shrink total slots to {total_slots} because there are already {booked_slots} active bookings.", "danger")
+            return redirect(url_for('admin.edit_trek', trek_id=trek_id))
+
         trek.name = name
         trek.location = location
         trek.difficulty = difficulty
         trek.duration = duration
-        trek.available_slots = available_slots
+        trek.total_slots = total_slots
+        trek.available_slots = total_slots - booked_slots # Dynamically compute available slots
         trek.start_date = start_date
         trek.end_date = end_date
 
@@ -194,7 +228,38 @@ def edit_trek(trek_id):
             trek.booking_deadline = None
         trek.notes = request.form.get('notes')
 
+        # Handle Cover Image Upload
+        import os
+        from flask import current_app
+        from werkzeug.utils import secure_filename
+        import uuid
+        
+        image_file = request.files.get('image')
+        if image_file and image_file.filename != '':
+            allowed_extensions = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+            file_ext = image_file.filename.rsplit('.', 1)[-1].lower() if '.' in image_file.filename else ''
+            if file_ext not in allowed_extensions:
+                flash("Invalid image format. Supported formats: PNG, JPG, JPEG, GIF, WEBP.", "danger")
+                return redirect(url_for('admin.edit_trek', trek_id=trek_id))
+            
+            # Create unique file name
+            filename = f"{uuid.uuid4().hex}_{secure_filename(image_file.filename)}"
+            upload_path = os.path.join(current_app.root_path, 'static', 'uploads', 'treks', filename)
+            image_file.save(upload_path)
+            
+            # Delete old image file if it exists and is different
+            if trek.image_filename:
+                old_path = os.path.join(current_app.root_path, 'static', 'uploads', 'treks', trek.image_filename)
+                if os.path.exists(old_path):
+                    try:
+                        os.remove(old_path)
+                    except OSError:
+                        pass # Ignore if failed to clean up
+            
+            trek.image_filename = filename
+
         db.session.commit()
+        # TODO: Send notification to assigned staff about updates
         flash("Trek updated successfully!", "success")
         return redirect(url_for('admin.treks'))
 

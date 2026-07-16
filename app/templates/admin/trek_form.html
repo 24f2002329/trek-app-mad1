@@ -18,7 +18,7 @@
 <div class="card glass-card border-0 shadow-sm p-4 mb-4" style="max-width: 700px; border-radius: 1rem;">
     <div class="card-body">
         <h4 class="fw-bold mb-4"><i class="bi bi-compass-fill me-2 text-primary"></i>Trek Details</h4>
-        <form id="trekForm" method="POST" action="{{ action_url }}">
+        <form id="trekForm" method="POST" action="{{ action_url }}" enctype="multipart/form-data">
             <div class="row g-3">
                 <div class="col-md-12">
                     <label for="name" class="form-label fw-semibold">Trek Name</label>
@@ -45,8 +45,8 @@
                 </div>
 
                 <div class="col-md-6">
-                    <label for="available_slots" class="form-label fw-semibold">Available Slots</label>
-                    <input type="number" class="form-control bg-dark text-white border-secondary-subtle" id="available_slots" name="available_slots" min="0" max="1000" required placeholder="20" value="{{ trek.available_slots if trek else '' }}">
+                    <label for="total_slots" class="form-label fw-semibold">Total Capacity (Slots)</label>
+                    <input type="number" class="form-control bg-dark text-white border-secondary-subtle" id="total_slots" name="total_slots" min="0" max="1000" required placeholder="20" value="{{ trek.total_slots if trek else '' }}">
                 </div>
 
                 <div class="col-md-6">
@@ -85,6 +85,12 @@
                     <label for="booking_deadline" class="form-label fw-semibold">Last Booking Date & Time</label>
                     <input type="text" class="form-control bg-dark text-white border-secondary-subtle" id="booking_deadline" name="booking_deadline" placeholder="DD/MM/YYYY HH:MM" value="{{ trek.booking_deadline.strftime('%d/%m/%Y %H:%M') if trek and trek.booking_deadline else '' }}">
                     <div class="form-text text-secondary">No bookings will be allowed after this deadline (IST).</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="image" class="form-label fw-semibold">Trek Cover Image</label>
+                    <input type="file" class="form-control bg-dark text-white border-secondary-subtle" id="image" name="image" accept="image/*">
+                    <div class="form-text text-secondary">Upload high-res JPG/PNG to display on trek pages.</div>
                 </div>
 
                 <div class="col-md-12">

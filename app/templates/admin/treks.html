@@ -72,7 +72,7 @@
                             {% endif %}
                         </td>
                         <td class="d-none d-md-table-cell">{{ trek.duration }} Days</td>
-                        <td class="d-none d-md-table-cell">{{ trek.available_slots }} slots</td>
+                        <td class="d-none d-md-table-cell">{{ trek.available_slots }} / {{ trek.total_slots }} slots</td>
                         <td class="d-none d-md-table-cell">
                             <div class="small">{{ trek.start_date.strftime('%d/%m/%Y') }}</div>
                             <div class="text-secondary small">to {{ trek.end_date.strftime('%d/%m/%Y') }}</div>

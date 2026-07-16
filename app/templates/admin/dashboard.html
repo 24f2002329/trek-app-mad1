@@ -6,7 +6,10 @@
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary-subtle">
     <div>
         <h1 class="h2 fw-bold">Admin Dashboard</h1>
-        <p class="text-secondary">Welcome back, {{ current_user.name }}</p>
+        <div class="d-flex align-items-center gap-3">
+            <p class="text-secondary mb-0">Welcome back, {{ current_user.name }}</p>
+            <span class="text-secondary small border-start border-secondary-subtle ps-3">Last login: {{ session.get('last_login_display', 'First login') }}</span>
+        </div>
     </div>
 </div>
 
