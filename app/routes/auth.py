@@ -88,10 +88,21 @@ def login():
             if not user.staff_profile or user.staff_profile.status != "Approved":
                 flash("Your Trek Staff account is pending approval by the Admin.", "warning")
                 return redirect(back)
+        
+        # Record last login in session for display, then update DB with current time
+        from flask import session
+        from app.utils.helpers import get_ist_now
+        
+        # TODO: Later integrate email alerts for login from new devices
+        session['last_login_display'] = user.last_login.strftime('%d/%m/%Y %I:%M %p') if user.last_login else 'First login'
+        user.last_login = get_ist_now()
+        db.session.commit()
+
         login_user(user)
         flash("Logged in successfully!", "success")
         return redirect_dashboard()
     else:
+        # Developer Comment: Don't tell the user if it was the email or password that failed for security
         flash("Invalid email or password.", "danger")
         return redirect(back)
 
