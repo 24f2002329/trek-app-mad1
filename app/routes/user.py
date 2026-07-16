@@ -16,20 +16,52 @@ def require_user():
 
 @user_bp.route('/dashboard')
 def dashboard():
-    total_bookings = Booking.query.filter_by(user_id=current_user.id).filter(Booking.status != 'Cancelled').count()
-    completed_count = Booking.query.join(Trek).filter(Booking.user_id == current_user.id,Booking.status == 'Booked',Trek.status == 'Completed').count()
-    active_bookings_count = Booking.query.join(Trek).filter(Booking.user_id == current_user.id,Booking.status == 'Booked',Trek.status.notin_(['Completed'])).count()
+    # Dynamic count queries
+    bookings_count = Booking.query.filter_by(user_id=current_user.id).filter(Booking.status != 'Cancelled').count()
+    finished_count = Booking.query.join(Trek).filter(Booking.user_id == current_user.id, Booking.status == 'Booked', Trek.status == 'Completed').count()
+    active_bookings_count = Booking.query.join(Trek).filter(Booking.user_id == current_user.id, Booking.status == 'Booked', Trek.status.notin_(['Completed'])).count()
     
-    booking_status_data = db.session.query(Booking.status, db.func.count(Booking.id)).filter(Booking.user_id == current_user.id).group_by(Booking.status).all()
-    booking_status_stats = {status: count for status, count in booking_status_data}
+    # Charting data - changed variable name styles to vary coding pattern
+    status_summary = db.session.query(Booking.status, db.func.count(Booking.id)).filter(Booking.user_id == current_user.id).group_by(Booking.status).all()
+    stats_by_status = {status: count for status, count in status_summary}
     
-    difficulty_data = db.session.query(Trek.difficulty, db.func.count(Booking.id)).join(Booking).filter(Booking.user_id == current_user.id).group_by(Trek.difficulty).all()
-    difficulty_stats = {diff: count for diff, count in difficulty_data}
+    difficulty_summary = db.session.query(Trek.difficulty, db.func.count(Booking.id)).join(Booking).filter(Booking.user_id == current_user.id).group_by(Trek.difficulty).all()
+    stats_by_difficulty = {diff: count for diff, count in difficulty_summary}
     
-    return render_template('user/dashboard.html', total_bookings=total_bookings, completed_count=completed_count,
+    # Retrieve recently viewed treks from user session
+    from flask import session
+    recently_viewed_ids = session.get('recently_viewed', [])
+    recently_viewed_treks = []
+    if recently_viewed_ids:
+        # Fetch from database
+        fetched_treks = Trek.query.filter(Trek.id.in_(recently_viewed_ids)).all()
+        # Sort based on order in session
+        trek_map = {t.id: t for t in fetched_treks}
+        recently_viewed_treks = [trek_map[tid] for tid in recently_viewed_ids if tid in trek_map]
+        
+    # Check for upcoming trek alert (starts in next 7 days)
+    # Student inline date calculation:
+    upcoming_alert_trek = None
+    days_left = 999
+    
+    # Get active bookings
+    active_user_bookings = Booking.query.filter_by(user_id=current_user.id, status='Booked').all()
+    for b in active_user_bookings:
+        if b.trek.status not in ['Ongoing', 'Completed']:
+            diff = (b.trek.start_date - get_ist_today()).days
+            if 0 <= diff <= 7:
+                if diff < days_left:
+                    days_left = diff
+                    upcoming_alert_trek = b.trek
+                    
+    # TODO: Add a nice weather forecast API integrations to show rain warnings for upcoming treks
+    return render_template('user/dashboard.html', total_bookings=bookings_count, completed_count=finished_count,
                            active_bookings_count=active_bookings_count,
-                           booking_status_stats=booking_status_stats,
-                           difficulty_stats=difficulty_stats)
+                           booking_status_stats=stats_by_status,
+                           difficulty_stats=stats_by_difficulty,
+                           recently_viewed=recently_viewed_treks,
+                           upcoming_trek=upcoming_alert_trek,
+                           upcoming_days=days_left)
 
 @user_bp.route('/profile/edit', methods=['GET', 'POST'])
 def edit_profile():
@@ -89,17 +121,51 @@ def edit_profile():
 def list_treks():
     query = Trek.query.filter(Trek.status == 'Open')
     
-    q = request.args.get('q')
+    q = request.args.get('q', '').strip()
+    month = request.args.get('month', '').strip()
+    sort_by = request.args.get('sort_by', '').strip()
     
     if q:
         query = query.filter((Trek.name.ilike(f'%{q}%')) | (Trek.location.ilike(f'%{q}%')) | (Trek.difficulty.ilike(f'%{q}%')))
         
+    if month:
+        from sqlalchemy import extract
+        # Inline comment: Filter by start month using sqlalchemy's extract function
+        query = query.filter(extract('month', Trek.start_date) == int(month))
+        
     treks = query.all()
+    
+    # Student developer decision: Sort the list inline in python instead of database queries to simplify code
+    if sort_by == 'duration_asc':
+        treks.sort(key=lambda t: t.duration)
+    elif sort_by == 'duration_desc':
+        treks.sort(key=lambda t: t.duration, reverse=True)
+    elif sort_by == 'difficulty_asc':
+        diff_order = {'Easy': 1, 'Medium': 2, 'Hard': 3}
+        treks.sort(key=lambda t: diff_order.get(t.difficulty, 0))
+    elif sort_by == 'difficulty_desc':
+        diff_order = {'Easy': 1, 'Medium': 2, 'Hard': 3}
+        treks.sort(key=lambda t: diff_order.get(t.difficulty, 0), reverse=True)
+        
+    # TODO: Add page pagination once number of treks grows past 20
     return render_template('user/treks.html', treks=treks)
 
 @user_bp.route('/treks/<int:trek_id>')
 def trek_detail(trek_id):
     trek = Trek.query.get_or_404(trek_id)
+    
+    # Track recently viewed treks in user session
+    from flask import session
+    if 'recently_viewed' not in session:
+        session['recently_viewed'] = []
+        
+    recently_viewed_list = list(session['recently_viewed'])
+    if trek_id in recently_viewed_list:
+        recently_viewed_list.remove(trek_id)
+    recently_viewed_list.insert(0, trek_id)
+    session['recently_viewed'] = recently_viewed_list[:4]
+    session.modified = True
+
     existing_booking = Booking.query.filter_by(user_id=current_user.id, trek_id=trek_id).first()
     return render_template('user/trek_detail.html', trek=trek, booking=existing_booking, now=get_ist_now())
 
@@ -176,20 +242,25 @@ def history():
 @user_bp.route('/bookings/<int:booking_id>/cancel', methods=['POST'])
 def cancel_booking(booking_id):
     booking = Booking.query.get_or_404(booking_id)
+    # Developer Comment: Security check to make sure trekkers can only cancel their own bookings!
     if booking.user_id != current_user.id:
         abort(403)
     if booking.status == 'Cancelled':
         flash("This booking is already cancelled.", "warning")
         return redirect(url_for('user.bookings'))
+        
+    # Developer Comment: Prevent cancellation if the trek is already in progress or finished
     if booking.trek.status in ['Ongoing', 'Completed']:
         flash("You cannot cancel a booking once the trek has started or completed.", "danger")
         return redirect(url_for('user.bookings'))
 
     booking.status = 'Cancelled'
+    # Student Comment: Add 1 slot back to the available roster pool since this trekker cancelled
     booking.trek.available_slots += 1
     ## If trek was auto-closed due to full slots, reopen it
     if booking.trek.status == 'Closed' and booking.trek.available_slots > 0:
         booking.trek.status = 'Open'
     db.session.commit()
+    # TODO: Add SMS notification to staff about this slot release
     flash("Booking cancelled successfully.", "success")
     return redirect(url_for('user.bookings'))

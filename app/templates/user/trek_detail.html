@@ -20,6 +20,15 @@
     <div class="row g-4">
         <!-- Details Column -->
         <div class="col-lg-7">
+            <!-- Trek Cover Image Card -->
+            <div class="card glass-card border-0 shadow-sm mb-4" style="border-radius: 1rem; overflow: hidden; height: 320px;">
+                {% if trek.image_filename %}
+                    <img src="{{ url_for('static', filename='uploads/treks/' + trek.image_filename) }}" alt="{{ trek.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                    <img src="{{ url_for('static', filename='images/default_trek.png') }}" alt="{{ trek.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                {% endif %}
+            </div>
+
             <div class="card glass-card border-0 shadow-sm p-4 mb-4" style="border-radius: 1rem;">
                 <div class="card-body p-0">
                     <h4 class="fw-bold mb-4 text-info"><i class="bi bi-info-circle me-2"></i>Trek Overview</h4>
@@ -56,6 +65,18 @@
                             {% else %}
                                 <span class="text-secondary small">Guide assignment pending</span>
                             {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Occupancy Progress Bar -->
+                    {% set occupancy_pct = (((trek.total_slots - trek.available_slots) / trek.total_slots) * 100) | int if trek.total_slots > 0 else 0 %}
+                    <div class="mt-4 pt-3 border-top border-secondary-subtle">
+                        <div class="d-flex justify-content-between text-secondary small mb-1">
+                            <span>Trek Occupancy</span>
+                            <span class="text-white fw-bold">{{ occupancy_pct }}% ({{ trek.total_slots - trek.available_slots }} / {{ trek.total_slots }} slots booked)</span>
+                        </div>
+                        <div class="progress bg-secondary bg-opacity-25" style="height: 8px;">
+                            <div class="progress-bar bg-info" role="progressbar" style="width: {{ occupancy_pct }}%;" aria-valuenow="{{ occupancy_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
                         </div>
                     </div>
                 </div>

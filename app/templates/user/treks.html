@@ -12,18 +12,44 @@
         </div>
     </div>
 
-    <!-- Search Bar -->
+    <!-- Search and Filters Bar -->
     <div class="card glass-card border-0 shadow-sm p-3 mb-4">
         <form method="GET" action="{{ url_for('user.list_treks') }}" class="row g-3">
-            <div class="col-md-8 col-sm-12">
+            <div class="col-md-4 col-sm-12">
                 <div class="input-group">
                     <span class="input-group-text bg-dark border-secondary-subtle text-secondary"><i class="bi bi-search"></i></span>
-                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" name="q" placeholder="Search treks by Name or Location..." value="{{ request.args.get('q', '') }}">
+                    <input type="text" class="form-control bg-dark text-white border-secondary-subtle" name="q" placeholder="Search treks..." value="{{ request.args.get('q', '') }}">
                 </div>
             </div>
-            <div class="col-md-4 col-sm-12 d-flex gap-2">
-                <button type="submit" class="btn btn-outline-primary flex-grow-1">Search</button>
-                {% if request.args.get('q') %}
+            <div class="col-md-3 col-sm-6">
+                <select class="form-select bg-dark text-white border-secondary-subtle" name="month">
+                    <option value="">-- Filter by Month --</option>
+                    <option value="1" {% if request.args.get('month') == '1' %}selected{% endif %}>January</option>
+                    <option value="2" {% if request.args.get('month') == '2' %}selected{% endif %}>February</option>
+                    <option value="3" {% if request.args.get('month') == '3' %}selected{% endif %}>March</option>
+                    <option value="4" {% if request.args.get('month') == '4' %}selected{% endif %}>April</option>
+                    <option value="5" {% if request.args.get('month') == '5' %}selected{% endif %}>May</option>
+                    <option value="6" {% if request.args.get('month') == '6' %}selected{% endif %}>June</option>
+                    <option value="7" {% if request.args.get('month') == '7' %}selected{% endif %}>July</option>
+                    <option value="8" {% if request.args.get('month') == '8' %}selected{% endif %}>August</option>
+                    <option value="9" {% if request.args.get('month') == '9' %}selected{% endif %}>September</option>
+                    <option value="10" {% if request.args.get('month') == '10' %}selected{% endif %}>October</option>
+                    <option value="11" {% if request.args.get('month') == '11' %}selected{% endif %}>November</option>
+                    <option value="12" {% if request.args.get('month') == '12' %}selected{% endif %}>December</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <select class="form-select bg-dark text-white border-secondary-subtle" name="sort_by">
+                    <option value="">-- Sort By --</option>
+                    <option value="difficulty_asc" {% if request.args.get('sort_by') == 'difficulty_asc' %}selected{% endif %}>Difficulty (Easy to Hard)</option>
+                    <option value="difficulty_desc" {% if request.args.get('sort_by') == 'difficulty_desc' %}selected{% endif %}>Difficulty (Hard to Easy)</option>
+                    <option value="duration_asc" {% if request.args.get('sort_by') == 'duration_asc' %}selected{% endif %}>Duration (Short to Long)</option>
+                    <option value="duration_desc" {% if request.args.get('sort_by') == 'duration_desc' %}selected{% endif %}>Duration (Long to Short)</option>
+                </select>
+            </div>
+            <div class="col-md-2 col-sm-12 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1">Apply</button>
+                {% if request.args.get('q') or request.args.get('month') or request.args.get('sort_by') %}
                 <a href="{{ url_for('user.list_treks') }}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i> Clear</a>
                 {% endif %}
             </div>
@@ -36,6 +62,15 @@
             {% for trek in treks %}
             <div class="col-md-6 col-lg-4">
                 <div class="card glass-card border-0 shadow-sm h-100" style="border-radius: 1rem; overflow: hidden; transition: transform 0.2s ease;">
+                    <!-- Cover Image display -->
+                    <div style="height: 180px; overflow: hidden; position: relative;">
+                        {% if trek.image_filename %}
+                            <img src="{{ url_for('static', filename='uploads/treks/' + trek.image_filename) }}" alt="{{ trek.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <img src="{{ url_for('static', filename='images/default_trek.png') }}" alt="{{ trek.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% endif %}
+                    </div>
+                    
                     <div class="card-body p-4 d-flex flex-column justify-content-between">
                         <div>
                             <div class="d-flex justify-content-between align-items-start mb-3">
@@ -61,6 +96,18 @@
                                     <span class="text-secondary">No deadline</span>
                                 {% endif %}
                             </p>
+                            
+                            <!-- Occupancy Progress Bar -->
+                            {% set occupancy_pct = (((trek.total_slots - trek.available_slots) / trek.total_slots) * 100) | int if trek.total_slots > 0 else 0 %}
+                            <div class="mb-4 text-secondary small">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Occupancy Rate</span>
+                                    <span class="text-white fw-bold">{{ occupancy_pct }}%</span>
+                                </div>
+                                <div class="progress bg-secondary bg-opacity-25" style="height: 6px;">
+                                    <div class="progress-bar bg-info" role="progressbar" style="width: {{ occupancy_pct }}%;" aria-valuenow="{{ occupancy_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
                             
                             <div class="d-flex justify-content-between align-items-center mb-4 small text-secondary py-2 border-top border-bottom border-secondary-subtle">
                                 <div>Available Slots:</div>

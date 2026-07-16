@@ -74,11 +74,9 @@
                                             <i class="bi bi-info-circle"></i> <span class="d-none d-lg-inline">Details</span>
                                         </a>
                                         {% if booking.trek.status in ['Open', 'Closed'] %}
-                                        <form action="{{ url_for('user.cancel_booking', booking_id=booking.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this booking? This will release your reserved slot.');">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                <i class="bi bi-x-circle"></i> <span class="d-none d-lg-inline">Cancel</span>
-                                            </button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="triggerCancelModal('{{ booking.id }}', '{{ booking.trek.name | escape }}')">
+                                            <i class="bi bi-x-circle"></i> <span class="d-none d-lg-inline">Cancel</span>
+                                        </button>
                                         {% endif %}
                                     </div>
                                 </td>
@@ -351,4 +349,41 @@
     </div>
 </div>
 {% endif %}
+
+<!-- Cancel Confirmation Modal -->
+<div class="modal fade" id="cancelConfirmModal" tabindex="-1" aria-labelledby="cancelConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border border-secondary-subtle shadow-lg">
+            <div class="modal-header border-bottom border-secondary-subtle">
+                <h5 class="modal-title text-danger fw-bold" id="cancelConfirmModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Cancel Booking
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <p class="mb-2">Are you sure you want to cancel your booking for <strong class="text-info" id="cancelTrekName">this trek</strong>?</p>
+                <p class="text-secondary small mb-0"><i class="bi bi-info-circle me-1 text-warning"></i> This action will release your reserved slot back to the public roster. You will need to re-register if slots are still available later.</p>
+            </div>
+            <div class="modal-footer border-top border-secondary-subtle">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep Booking</button>
+                <form id="cancelBookingForm" method="POST" action="" class="d-inline">
+                    <button type="submit" class="btn btn-danger fw-bold">Cancel Registration</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function triggerCancelModal(bookingId, trekName) {
+        const form = document.getElementById('cancelBookingForm');
+        form.action = `/user/bookings/${bookingId}/cancel`;
+        document.getElementById('cancelTrekName').innerText = trekName;
+        const modal = new bootstrap.Modal(document.getElementById('cancelConfirmModal'));
+        modal.show();
+    }
+</script>
 {% endblock %}
