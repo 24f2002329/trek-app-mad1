@@ -36,7 +36,7 @@ def dashboard():
                            difficulty_stats=difficulty_stats, booking_stats=booking_stats,
                            role_stats=role_stats)
 
-# Trek Management
+                 
 @admin_bp.route('/treks')
 def treks():
     q = request.args.get('q', '').strip()
@@ -52,7 +52,7 @@ def treks():
 
 @admin_bp.route('/treks/create', methods=['GET', 'POST'])
 def create_trek():
-    # Helper: Fetch approved staff to show in dropdown
+                                                      
     approved_staff = User.query.filter_by(role='staff').join(StaffProfile).filter(StaffProfile.status == 'Approved').all()
     
     if request.method == 'POST':
@@ -60,7 +60,7 @@ def create_trek():
         location = request.form.get('location', '').strip()
         difficulty = request.form.get('difficulty')
         
-        # Validation checks
+                           
         if not name or len(name) < 3 or len(name) > 100:
             flash("Trek name must be between 3 and 100 characters.", "danger")
             return redirect(url_for('admin.create_trek'))
@@ -71,7 +71,7 @@ def create_trek():
 
         try:
             duration = int(request.form.get('duration'))
-            # Student calculation change: Use total_slots field instead of raw available_slots
+                                                                                              
             total_slots = int(request.form.get('total_slots', 15))
             if duration < 1 or duration > 365:
                 raise ValueError("Duration out of bounds")
@@ -109,7 +109,7 @@ def create_trek():
                 return redirect(url_for('admin.create_trek'))
         notes = request.form.get('notes')
 
-        # Handle Cover Image Upload
+                                   
         import os
         from flask import current_app
         from werkzeug.utils import secure_filename
@@ -125,7 +125,7 @@ def create_trek():
                 flash("Invalid image format. Supported formats: PNG, JPG, JPEG, GIF, WEBP.", "danger")
                 return redirect(url_for('admin.create_trek'))
             
-            # Create unique file name
+                                     
             image_filename = f"{uuid.uuid4().hex}_{secure_filename(image_file.filename)}"
             upload_path = os.path.join(current_app.root_path, 'static', 'uploads', 'treks', image_filename)
             image_file.save(upload_path)
@@ -136,7 +136,7 @@ def create_trek():
             difficulty=difficulty,
             duration=duration,
             total_slots=total_slots,
-            available_slots=total_slots, # Initially available slots matches capacity
+            available_slots=total_slots,                                             
             start_date=start_date,
             end_date=end_date,
             status=status,
@@ -147,7 +147,7 @@ def create_trek():
         )
         db.session.add(new_trek)
         db.session.commit()
-        # TODO: Future enhancement: Automatically dispatch welcome email notifications here
+                                                                                           
         flash("Trek created successfully!", "success")
         return redirect(url_for('admin.treks'))
 
@@ -193,7 +193,7 @@ def edit_trek(trek_id):
             flash("End Date must be on or after Start Date.", "danger")
             return redirect(url_for('admin.edit_trek', trek_id=trek_id))
 
-        # Check occupancy limits: total slots cannot be smaller than current bookings
+                                                                                     
         booked_slots = Booking.query.filter_by(trek_id=trek.id, status='Booked').count()
         if total_slots < booked_slots:
             flash(f"Cannot shrink total slots to {total_slots} because there are already {booked_slots} active bookings.", "danger")
@@ -204,7 +204,7 @@ def edit_trek(trek_id):
         trek.difficulty = difficulty
         trek.duration = duration
         trek.total_slots = total_slots
-        trek.available_slots = total_slots - booked_slots # Dynamically compute available slots
+        trek.available_slots = total_slots - booked_slots                                      
         trek.start_date = start_date
         trek.end_date = end_date
 
@@ -228,7 +228,7 @@ def edit_trek(trek_id):
             trek.booking_deadline = None
         trek.notes = request.form.get('notes')
 
-        # Handle Cover Image Upload
+                                   
         import os
         from flask import current_app
         from werkzeug.utils import secure_filename
@@ -242,24 +242,24 @@ def edit_trek(trek_id):
                 flash("Invalid image format. Supported formats: PNG, JPG, JPEG, GIF, WEBP.", "danger")
                 return redirect(url_for('admin.edit_trek', trek_id=trek_id))
             
-            # Create unique file name
+                                     
             filename = f"{uuid.uuid4().hex}_{secure_filename(image_file.filename)}"
             upload_path = os.path.join(current_app.root_path, 'static', 'uploads', 'treks', filename)
             image_file.save(upload_path)
             
-            # Delete old image file if it exists and is different
+                                                                 
             if trek.image_filename:
                 old_path = os.path.join(current_app.root_path, 'static', 'uploads', 'treks', trek.image_filename)
                 if os.path.exists(old_path):
                     try:
                         os.remove(old_path)
                     except OSError:
-                        pass # Ignore if failed to clean up
+                        pass                               
             
             trek.image_filename = filename
 
         db.session.commit()
-        # TODO: Send notification to assigned staff about updates
+                                                                 
         flash("Trek updated successfully!", "success")
         return redirect(url_for('admin.treks'))
 
@@ -275,7 +275,7 @@ def delete_trek(trek_id):
     flash("Trek deleted successfully.", "success")
     return redirect(url_for('admin.treks'))
 
-# Trekker User Management
+                         
 @admin_bp.route('/users')
 def users():
     q = request.args.get('q', '').strip()
@@ -302,7 +302,7 @@ def toggle_user_status(user_id):
     flash(f"User account {user.name} has been {status_str}.", "info")
     return redirect(url_for('admin.users'))
 
-# Staff Management
+                  
 @admin_bp.route('/staffs')
 def staffs():
     q = request.args.get('q', '').strip()
@@ -422,7 +422,7 @@ def reject_staff(profile_id):
     flash("Staff profile rejected.", "danger")
     return redirect(url_for('admin.staffs'))
 
-# Bookings Records & History
+                            
 @admin_bp.route('/bookings')
 def bookings():
     q = request.args.get('q', '').strip()

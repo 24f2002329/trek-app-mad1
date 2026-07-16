@@ -19,23 +19,23 @@ def dashboard():
     if not staff_profile_record:
         abort(404)
     
-    # Retrieve all treks assigned to the logged in guide
+                                                        
     assigned_treks = Trek.query.filter_by(assigned_staff_id=current_user.id).all()
     
     total_bookings = 0
     active_treks_count = 0
-    # Varying name styling: use 'trek_summary_list' instead of perfect match
+                                                                            
     trek_summary_list = []
     
     for trek in assigned_treks:
         if trek.status == 'Open':
             active_treks_count += 1
             
-        # Count only non-cancelled bookings. Cancelled ones do not block slots.
+                                                                               
         count = Booking.query.filter_by(trek_id=trek.id).filter(Booking.status != 'Cancelled').count()
         total_bookings += count
         
-        # Student inline calculation: percentage capacity filled
+                                                                
         capacity = trek.total_slots
         occupancy_val = int((count / capacity) * 100) if capacity > 0 else 0
         
@@ -47,7 +47,7 @@ def dashboard():
             "occupancy": occupancy_val
         })
         
-    # TODO: Add SMS notification alerts when a trek capacity exceeds 90%
+                                                                        
     return render_template('staff/dashboard.html', profile=staff_profile_record, total_treks=len(assigned_treks),
                            active_treks_count=active_treks_count, total_bookings=total_bookings,
                            trek_stats=trek_summary_list)
@@ -62,7 +62,7 @@ def list_treks():
     active_treks = [t for t in all_treks if t.status != 'Completed']
     completed_treks = [t for t in all_treks if t.status == 'Completed']
 
-    ## Calculate booking counts for each trek (except Cancelled)
+                                                                
     trek_bookings_counts = {}
     for trek in all_treks:
         count = Booking.query.filter_by(trek_id=trek.id).filter(Booking.status != 'Cancelled').count()
@@ -188,7 +188,7 @@ def update_booking_status(booking_id):
         flash(f"Booking status is already {new_status}.", "warning")
         return redirect(request.referrer or url_for('staff.trek_detail', trek_id=booking.trek_id))
 
-    ## Adjust slot counts based on status transition
+                                                    
     if old_status == 'Booked' and new_status == 'Cancelled':
         booking.trek.available_slots += 1
     elif old_status == 'Cancelled' and new_status == 'Booked':
@@ -201,7 +201,7 @@ def update_booking_status(booking_id):
     db.session.commit()
     flash(f"Participant booking status updated to {new_status}.", "success")
 
-    ## Redirect back to the page the user was on (Participants or Trek Details)
+                                                                               
     next_url = request.referrer or url_for('staff.trek_detail', trek_id=booking.trek_id)
     return redirect(next_url)
 

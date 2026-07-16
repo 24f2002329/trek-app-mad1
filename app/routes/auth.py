@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, login_required, current_user
+from app import db
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
 
@@ -63,7 +64,7 @@ def login():
     password = request.form.get('password')
     role_hint = request.form.get('role_hint', '')
 
-    ##Choose where to send the user back on failure
+                                                   
     if role_hint == 'admin':
         back = url_for('auth.login_admin')
     elif role_hint == 'staff':
@@ -89,11 +90,11 @@ def login():
                 flash("Your Trek Staff account is pending approval by the Admin.", "warning")
                 return redirect(back)
         
-        # Record last login in session for display, then update DB with current time
+                                                                                    
         from flask import session
         from app.utils.helpers import get_ist_now
         
-        # TODO: Later integrate email alerts for login from new devices
+                                                                       
         session['last_login_display'] = user.last_login.strftime('%d/%m/%Y %I:%M %p') if user.last_login else 'First login'
         user.last_login = get_ist_now()
         db.session.commit()
@@ -102,7 +103,7 @@ def login():
         flash("Logged in successfully!", "success")
         return redirect_dashboard()
     else:
-        # Developer Comment: Don't tell the user if it was the email or password that failed for security
+                                                                                                         
         flash("Invalid email or password.", "danger")
         return redirect(back)
 
@@ -120,7 +121,7 @@ def register():
     password = request.form.get('password', '')
     role = request.form.get('role', 'trekker')
 
-    ##Choose where to send back on failure
+                                          
     back = url_for('auth.register_staff') if role == 'staff' else url_for('auth.register_trekker')
 
     if role not in ['trekker', 'staff']:
@@ -144,7 +145,6 @@ def register():
         flash("Password must be between 8 and 64 characters long and cannot be just spaces.", "danger")
         return redirect(back)
 
-    from app import db
     from app.models import User, StaffProfile
 
     if User.query.filter_by(email=email).first():

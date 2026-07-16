@@ -14,7 +14,7 @@ class User(db.Model, UserMixin):
     is_active = db.Column(db.Boolean, default=True)
     last_login = db.Column(db.DateTime, nullable=True)
 
-    # Trekker detailed profile columns
+                                      
     contact = db.Column(db.String(20))
     emergency_contact_name = db.Column(db.String(100))
     emergency_contact_phone = db.Column(db.String(20))

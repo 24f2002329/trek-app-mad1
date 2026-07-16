@@ -24,7 +24,7 @@ def get_authenticated_user():
                 return user
             return None
             
-    ## Fallback to session authentication (if accessed via browser)
+                                                                   
     from flask_login import current_user
     if current_user.is_authenticated and current_user.is_active:
         if current_user.role == 'staff':
@@ -61,7 +61,7 @@ def require_auth(role=None, trek=None):
     return user
 
 
-# -------------------------------------- TREKS API ------------------------------------
+                                                                                       
 
 @api_bp.route('/treks', methods=['GET'])
 def get_treks():
@@ -262,7 +262,7 @@ def delete_trek(trek_id):
         return jsonify({"error": str(e)}), 400
 
 
-# -------------------------------------- BOOKINGS API ------------------------------------
+                                                                                          
 
 @api_bp.route('/bookings', methods=['GET'])
 def get_bookings():
@@ -420,7 +420,7 @@ def delete_booking(booking_id):
         return jsonify({"error": str(e)}), 400
 
 
-# -------------------------------------- USERS API ------------------------------------
+                                                                                       
 
 @api_bp.route('/users', methods=['GET'])
 def get_users():

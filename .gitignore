@@ -1,11 +1,13 @@
 __pycache__/
 *.pyc
 
-instance/
-*.db
+# instance/
+# *.db
 
 .venv/
 venv/
-.env
+# .env
 
 .vscode/
+
+seed.py

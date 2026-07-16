@@ -35,7 +35,7 @@ def create_app():
     with app.app_context():
         db.create_all()
 
-        # Ensure static folders and upload directories exist
+                                                            
         import shutil
         default_img_dest = os.path.join(app.root_path, 'static', 'images', 'default_trek.png')
         if not os.path.exists(default_img_dest):
@@ -56,7 +56,7 @@ def create_app():
             db.session.add(admin)
             db.session.commit()
 
-        # Seed Rohan Sharma as default approved staff
+                                                     
         from app.models import StaffProfile, Trek
         staff_user = User.query.filter_by(role="staff").first()
         if not staff_user:
@@ -81,7 +81,7 @@ def create_app():
             db.session.add(profile)
             db.session.commit()
 
-        # Seed Devendra Kumar as default approved trekker
+                                                         
         trekker_user = User.query.filter_by(role="trekker").first()
         if not trekker_user:
             trekker_user = User(
@@ -99,7 +99,7 @@ def create_app():
             db.session.add(trekker_user)
             db.session.commit()
 
-        # Seed default treks if none exist
+                                          
         if not Trek.query.first():
             from datetime import date, timedelta, datetime
             today = date.today()
